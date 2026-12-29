@@ -83,6 +83,7 @@ export class AudioEngine {
   }
 
   unlock() {
+    if (typeof window === "undefined") return null;
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;

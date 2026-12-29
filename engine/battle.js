@@ -204,6 +204,7 @@ export class BattleSystem {
     this.wingShieldTurns = 0;
     this.sanctuaryShieldTurns = 0;
     this.atkBuffTurns = 0;
+    this.bonusGold = 0;
   }
 
   start(activeParty, enemyList, isBoss = false) {
@@ -215,6 +216,7 @@ export class BattleSystem {
     this.wingShieldTurns = 0;
     this.sanctuaryShieldTurns = 0;
     this.atkBuffTurns = 0;
+    this.bonusGold = 0;
 
     this.party = activeParty.map((m) => ({
       ...m,
@@ -237,7 +239,9 @@ export class BattleSystem {
       maxHp: e.hp,
       hp: e.hp,
       atb: Math.random() * 25,
-      enraged: false
+      enraged: false,
+      defDownTurns: 0,
+      blindTurns: 0
     }));
 
     const tierTag = this.enemies[0]?.enemy_tier ? ` [${this.enemies[0].enemy_tier.toUpperCase()}]` : "";
@@ -329,7 +333,8 @@ export class BattleSystem {
 
   calcDamage(atk, def, mult = 1.0, target = null, attackerSide = "party", element = null) {
     const buff = attackerSide === "party" && this.atkBuffTurns > 0 ? 1.25 : 1.0;
-    const raw = Math.max(6, Math.round((atk * 1.6 * buff - def * 0.55) * mult));
+    const effDef = target?.defDownTurns > 0 ? def * 0.7 : def;
+    const raw = Math.max(6, Math.round((atk * 1.6 * buff - effDef * 0.55) * mult));
     let dmg = Math.max(1, Math.round(raw * (0.9 + Math.random() * 0.2)));
     if (target) {
       if (target.defending) dmg = Math.round(dmg * 0.5);
@@ -474,27 +479,45 @@ export class BattleSystem {
       }
     }
 
+    const enemyElement = enemy.attack_element || enemy.element || enemy.absorb?.[0] ||
+      ((enemy.id || "").includes("flame") || (enemy.id || "").includes("lava") || (enemy.id || "").includes("infernus") ? "fire"
+        : (enemy.id || "").includes("malcor") ? "dark" : "physical");
+
+    if (enemy.blindTurns > 0) {
+      enemy.blindTurns -= 1;
+      if (Math.random() < 0.4) {
+        const sc = this.getUnitCoords(singleTarget);
+        this.spawnText("MISS!", sc.x, sc.y - 36, "#94a3b8");
+        this.onBanner(`${enemy.name} ตาพร่าจากควัน — โจมตีพลาด!`);
+        if (this.wingShieldTurns > 0) this.wingShieldTurns -= 1;
+        if (this.sanctuaryShieldTurns > 0) this.sanctuaryShieldTurns -= 1;
+        if (this.atkBuffTurns > 0) this.atkBuffTurns -= 1;
+        return;
+      }
+    }
+    if (enemy.defDownTurns > 0) enemy.defDownTurns -= 1;
+
     if (tier === "superboss" && Math.random() < 0.45) {
       // AoE ultimate + haste
       for (const p of living) {
-        const dmg = this.calcDamage(enemy.atk, p.def, 1.1, p, "enemy");
+        const dmg = this.calcDamage(enemy.atk, p.def, 1.1, p, "enemy", enemyElement);
         this.applyDamageToPartyUnit(p, dmg);
       }
       enemy.atb = 25;
       this.onBanner(`${enemy.name} [SUPERBOSS] ปล่อยมหาเวทกวาดทั้งทีม!`);
-    } else if ((tier === "storyboss" || tier === "midboss") && Math.random() < 0.38) {
+    } else if ((tier === "storyboss" || tier === "midboss" || tier === "quest_boss" || tier === "bounty_boss") && Math.random() < 0.38) {
       for (const p of living) {
-        const dmg = this.calcDamage(enemy.atk, p.def, 0.8, p, "enemy");
+        const dmg = this.calcDamage(enemy.atk, p.def, 0.8, p, "enemy", enemyElement);
         this.applyDamageToPartyUnit(p, dmg);
       }
       this.onBanner(`${enemy.name} [${tier.toUpperCase()}] โจมตีหมู่!`);
     } else if (tier === "elite" && Math.random() < 0.35) {
-      const dmg = this.calcDamage(enemy.atk, singleTarget.def, 1.25, singleTarget, "enemy");
+      const dmg = this.calcDamage(enemy.atk, singleTarget.def, 1.25, singleTarget, "enemy", enemyElement);
       this.applyDamageToPartyUnit(singleTarget, dmg, "!");
       if (Math.random() < 0.4) singleTarget.status = "poison";
       this.onBanner(`${enemy.name} [ELITE] โจมตีรุนแรงใส่ ${singleTarget.name} -${dmg}`);
     } else {
-      const dmg = this.calcDamage(enemy.atk, singleTarget.def, 1.0, singleTarget, "enemy");
+      const dmg = this.calcDamage(enemy.atk, singleTarget.def, 1.0, singleTarget, "enemy", enemyElement);
       this.applyDamageToPartyUnit(singleTarget, dmg);
       this.onBanner(`${enemy.name} โจมตี ${singleTarget.name} -${dmg}`);
     }
@@ -514,14 +537,24 @@ export class BattleSystem {
 
   getAvailableTechs(actor) {
     if (!actor) return [];
-    const livingIds = new Set(this.getLivingParty().map((p) => p.id));
-    const list = this.skills.filter(
-      (s) => (s.type === "dual_tech" || s.type === "triple_tech") &&
-        s.actors.includes(actor.id) &&
-        s.actors.every((id) => livingIds.has(id))
-    );
+    const living = this.getLivingParty();
+    const livingIds = new Set(living.map((p) => p.id));
+    const list = this.skills
+      .filter(
+        (s) => (s.type === "dual_tech" || s.type === "triple_tech") &&
+          s.actors.includes(actor.id) &&
+          s.actors.every((id) => livingIds.has(id))
+      )
+      .map((s) => {
+        const mpCost = s.mp_each ?? s.mp ?? 20;
+        const canAfford = s.actors.every((aid) => {
+          const member = living.find((p) => p.id === aid);
+          return member && member.mp >= mpCost;
+        });
+        return { ...s, mp: mpCost, canAfford };
+      });
     const lb = this.getAvailableLimitBreak(actor);
-    if (lb) list.unshift(lb);
+    if (lb) list.unshift({ ...lb, canAfford: true });
     return list;
   }
 
@@ -602,11 +635,23 @@ export class BattleSystem {
         this.checkOutcome();
         return true;
       }
-      if (actor.mp < skill.mp) {
-        this.onBanner(`MP ไม่พอสำหรับ ${skill.name}!`);
-        return false;
+      // Check & deduct MP: Dual/Triple Techs require mp_each from ALL participating members
+      if ((skill.type === "dual_tech" || skill.type === "triple_tech") && Array.isArray(skill.actors)) {
+        const mpEach = skill.mp_each ?? skill.mp ?? 20;
+        const living = this.getLivingParty();
+        const participants = skill.actors.map((aid) => living.find((p) => p.id === aid));
+        if (participants.some((m) => !m || m.mp < mpEach)) {
+          this.onBanner(`MP ของสมาชิกที่ร่วมท่า ${skill.name} ไม่พอ (${mpEach} MP/คน)!`);
+          return false;
+        }
+        for (const m of participants) m.mp -= mpEach;
+      } else {
+        if (actor.mp < skill.mp) {
+          this.onBanner(`MP ไม่พอสำหรับ ${skill.name}!`);
+          return false;
+        }
+        actor.mp -= skill.mp;
       }
-      actor.mp -= skill.mp;
 
       if (skill.effect === "safe_flee") {
         if (this.isBoss) {
@@ -660,18 +705,51 @@ export class BattleSystem {
         const c = this.getUnitCoords(injured);
         this.spawnText(`+${heal}`, c.x, c.y - 36, "#5eeea0");
         this.onBanner(`${actor.name} ใช้ ${skill.name} ใส่ ${injured.name} +${heal}`);
+      } else if (skill.effect === "steal_item_or_gold") {
+        const t = this.getSelectedEnemy();
+        const stolen = Math.max(15, Math.round((t.gold || 30) * 0.6));
+        this.bonusGold = (this.bonusGold || 0) + stolen;
+        const c = this.getUnitCoords(t);
+        this.spawnText(`+${stolen}G!`, c.x, c.y - 42, "#fde047");
+        audio.playSfx("menu_confirm");
+        this.onBanner(`${actor.name} ใช้ ${skill.name} ฉกได้ ${stolen}G จาก ${t.name}!`);
+      } else if (skill.effect === "blind_all_enemies") {
+        for (const t of livingEnemies) {
+          t.blindTurns = 3;
+          const c = this.getUnitCoords(t);
+          this.spawnText("BLIND!", c.x, c.y - 42, "#cbd5e1");
+        }
+        audio.playSfx("magic_cast");
+        this.onBanner(`${actor.name} ใช้ ${skill.name}! ศัตรูตาพร่า 3 เทิร์น`);
       } else {
         const atkStat = skill.type === "dragon" || skill.type === "magic" ? actor.mag : Math.max(actor.atk, actor.mag);
         const targets = skill.target === "all_enemies" ? livingEnemies : [this.getSelectedEnemy()];
         let hitWeak = false;
+        let totalDealt = 0;
         for (const t of targets) {
           const isWeak = Boolean(skill.element && t.weakness?.some((w) => skill.element.includes(w)));
           const mult = (skill.power || 1.5) * (isWeak ? 1.5 : 1.0);
           if (isWeak) hitWeak = true;
           const dmg = this.calcDamage(atkStat, t.def, mult, t, "party");
           t.hp = Math.max(0, t.hp - dmg);
+          totalDealt += dmg;
+          if (skill.effect === "def_down_2turns") {
+            t.defDownTurns = 2;
+            const dc = this.getUnitCoords(t);
+            this.spawnText("DEF↓", dc.x, dc.y - 62, "#fbbf24");
+          } else if (skill.effect === "def_mag_down_3turns") {
+            t.defDownTurns = 3;
+            const dc = this.getUnitCoords(t);
+            this.spawnText("DEF/MAG↓", dc.x, dc.y - 62, "#c084fc");
+          }
           const c = this.getUnitCoords(t);
           this.spawnText(isWeak ? `-${dmg} WEAK!` : `-${dmg}`, c.x, c.y - 42, isWeak ? "#fde047" : (skill.type === "triple_tech" ? "#fde047" : "#7dd3fc"));
+        }
+        if (skill.type === "drain" && totalDealt > 0) {
+          const siphon = Math.max(1, Math.round(totalDealt * 0.5));
+          actor.hp = Math.min(actor.maxHp, actor.hp + siphon);
+          const ac = this.getUnitCoords(actor);
+          this.spawnText(`+${siphon}`, ac.x, ac.y - 36, "#5eeea0");
         }
         audio.playSfx(hitWeak ? "weakness_hit" : "magic_cast");
         this.onBanner(`${actor.name} ใช้ ${skill.name}${hitWeak ? " (ติดจุดอ่อน 1.5x!)" : "!"}`);

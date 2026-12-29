@@ -1,5 +1,5 @@
 import { MapLoader } from "./map_loader.js";
-import { BattleSystem } from "./battle.js";
+import { BattleSystem, getUnitSpritePath, loadSprite } from "./battle.js";
 import { UIController } from "./ui.js";
 import { audio } from "./audio.js";
 import {
@@ -365,7 +365,7 @@ async function finishCutscene() {
       relic.qty = Math.max(1, relic.qty || 0);
       if (rid === "rel_ancient_fang") {
         const inf = state.partyRoster.find((p) => p.id === "infernus");
-        if (inf) inf.def = Math.round(inf.def * 1.3);
+        if (inf) applyEffectiveStats(inf, state.items);
       }
       ui.toast(`◆ ได้รับเรลิก: ${relic.name_th || relic.name || rid}!`);
     }
@@ -1028,7 +1028,13 @@ function bindEvents() {
         const list = state.battle.getAvailableSkills(actor).map((s) => ({ label: s.name, meta: `${s.mp} MP`, value: s }));
         ui.showSubPanel(list, (s) => state.battle.performAction("skill", s));
       } else if (cmd === "tech") {
-        const list = state.battle.getAvailableTechs(actor).map((s) => ({ label: s.name, meta: `${s.mp} MP`, value: s }));
+        const list = state.battle.getAvailableTechs(actor).map((s) => ({
+          label: s.name,
+          meta: s.isLimitBreak ? "LIMIT" : `${s.mp} MP/คน${s.canAfford === false ? " (ไม่พอ)" : ""}`,
+          disabled: s.canAfford === false,
+          title: s.canAfford === false ? "MP ของสมาชิกที่ร่วมท่าไม่พอ" : "",
+          value: s
+        }));
         ui.showSubPanel(list, (s) => state.battle.performAction("tech", s));
       } else if (cmd === "item") {
         const list = state.items.filter((i) => i.type === "consumable" && i.qty > 0).map((i) => ({ label: i.name, meta: `x${i.qty}`, value: i }));
@@ -1351,6 +1357,12 @@ function loop(now) {
       render();
     } catch (err) {
       console.error("Game loop error:", err);
+      ctx.save();
+      ctx.fillStyle = "#ff5555";
+      ctx.font = "bold 18px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(`RENDER ERROR: ${err?.message || err}`, 24, 90);
+      ctx.restore();
     }
   }
 }

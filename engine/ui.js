@@ -10,6 +10,7 @@ export class UIController {
       hudBar: document.getElementById("hud-bar"),
       hudZone: document.getElementById("hud-zone"),
       hudAct: document.getElementById("hud-act"),
+      hudTime: document.getElementById("hud-time"),
       hintBar: document.getElementById("hint-bar"),
       dialogOverlay: document.getElementById("dialog-overlay"),
       dialogSpeaker: document.getElementById("dialog-speaker"),
@@ -128,8 +129,11 @@ export class UIController {
       for (const it of items) {
         const btn = document.createElement("button");
         btn.className = "sub-btn";
+        if (it.disabled) btn.disabled = true;
+        if (it.title) btn.title = it.title;
         btn.innerHTML = `<span><strong>${it.label}</strong></span><span class="muted">${it.meta}</span>`;
         btn.onclick = () => {
+          if (btn.disabled) return;
           audio.playSfx("menu_confirm");
           this.hideSubPanel();
           onSelect(it.value);
