@@ -1,0 +1,29 @@
+{
+  "cutscene_id": "act2_ice_cavern_duel",
+  "zone_id": "zone2_mines_ice",
+  "bgm": "bgm_frozen_resolve",
+  "events": [
+    { "type": "fade_in", "duration_ms": 600 },
+    { "type": "camera_pan", "target": "crystal_bridge", "duration_ms": 800 },
+    {
+      "type": "dialog",
+      "speaker": "seth",
+      "name_th": "อัศวินหลวงเซธ",
+      "portrait": "assets/sprites/party/seth_early.png",
+      "text": "หยุดตรงนั้นแหละ... คำสั่งของราชสำนักถือเป็นเด็ดขาด ส่งตัวองค์หญิงกลับมาซะ!"
+    },
+    {
+      "type": "dialog",
+      "speaker": "hero",
+      "name_th": "อัศวินตัวเอก",
+      "portrait": "assets/sprites/party/hero_early.png",
+      "text": "นายก็เห็นแล้วนี่เซธ ว่ามาลคอร์กำลังหลอกใช้กองทัพ... ถ้านายไม่ยอมหลีกทาง ผมก็ต้องพิสูจน์ด้วยดาบ!"
+    },
+    {
+      "type": "start_battle",
+      "enemies": ["royal_knight_seth"],
+      "can_escape": false,
+      "on_victory": "cutscene_act2_seth_joins"
+    }
+  ]
+}

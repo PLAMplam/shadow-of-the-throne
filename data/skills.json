@@ -1,0 +1,124 @@
+{
+  "skills": [
+    { "id": "slash", "name_th": "ฟันดาบ", "mp": 0, "type": "damage", "element": "physical", "power": 1.0, "target": "single_enemy" },
+    { "id": "dawn_cleave", "name_th": "ผ่ารุ่งอรุณ", "mp": 12, "type": "damage", "element": "light_fire", "power": 1.65, "target": "single_enemy" },
+    { "id": "oath_guard", "name_th": "ตั้งโล่สัตย์สาบาน", "mp": 10, "type": "buff", "element": "light", "effect": "def_up_and_cover", "target": "self" },
+    { "id": "sunlight_blade", "name_th": "ดาบแสงสุริยัน", "mp": 26, "type": "damage", "element": "light_fire", "power": 2.4, "target": "all_enemies" },
+
+    { "id": "heavy_strike", "name_th": "ฟาดดาบหนัก", "mp": 6, "type": "damage", "element": "physical", "power": 1.5, "target": "single_enemy" },
+    { "id": "honor_breaker", "name_th": "ทลายเกียรติยศ", "mp": 16, "type": "damage_debuff", "element": "physical", "power": 1.9, "effect": "def_down_2turns", "target": "single_enemy" },
+    { "id": "crimson_cross", "name_th": "กากบาทโลหิต", "mp": 24, "type": "damage", "element": "physical_dark", "power": 2.5, "target": "single_enemy" },
+    { "id": "iron_will", "name_th": "เจตจำนงเหล็ก", "mp": 12, "type": "buff", "element": "physical", "effect": "atk_up_3turns", "target": "self" },
+
+    { "id": "holy_light", "name_th": "ลำแสงศักดิ์สิทธิ์", "mp": 10, "type": "damage", "element": "light", "power": 1.55, "target": "single_enemy" },
+    { "id": "heal_wind", "name_th": "สายลมเยียวยา", "mp": 14, "type": "heal", "element": "light", "power": 1.5, "target": "all_party" },
+    { "id": "purify", "name_th": "ชำระล้าง", "mp": 12, "type": "cleanse", "element": "light", "effect": "cleanse_all_debuffs", "target": "all_party" },
+    { "id": "sun_crown_blessing", "name_th": "พรแห่งมงกุฎสุริยัน", "mp": 28, "type": "buff_heal", "element": "light", "power": 2.2, "target": "all_party" },
+
+    { "id": "hammer_crush", "name_th": "ค้อนทุบปฐพี", "mp": 8, "type": "damage", "element": "earth", "power": 1.45, "target": "single_enemy" },
+    { "id": "temper_weapon", "name_th": "ตีเหล็กเสริมคม", "mp": 14, "type": "buff", "element": "fire", "effect": "atk_up_2turns", "target": "all_party" },
+    { "id": "earth_shatter", "name_th": "แผ่นดินแยก", "mp": 22, "type": "damage", "element": "earth", "power": 2.1, "target": "all_enemies" },
+    { "id": "anvil_wall", "name_th": "กำแพงทั่งเหล็ก", "mp": 16, "type": "buff", "element": "earth", "effect": "def_up_all_2turns", "target": "all_party" },
+
+    { "id": "fire_bolt", "name_th": "ลูกไฟอาคม", "mp": 8, "type": "damage", "element": "fire", "power": 1.4, "target": "single_enemy" },
+    { "id": "frost_nova", "name_th": "คลื่นน้ำแข็ง", "mp": 14, "type": "damage", "element": "ice", "power": 1.6, "target": "all_enemies" },
+    { "id": "thunder_call", "name_th": "เรียกสายฟ้า", "mp": 18, "type": "damage", "element": "lightning", "power": 2.0, "target": "all_enemies" },
+    { "id": "starfall_meteor", "name_th": "ดาวตกถล่มฟ้า", "mp": 45, "type": "damage", "element": "multi_element", "power": 3.0, "target": "all_enemies" },
+
+    { "id": "backstab", "name_th": "แทงข้างหลัง", "mp": 8, "type": "damage", "element": "dark", "power": 1.6, "target": "single_enemy" },
+    { "id": "smoke_bomb", "name_th": "ระเบิดควัน", "mp": 10, "type": "debuff", "element": "dark", "effect": "blind_all_enemies", "target": "all_enemies" },
+    { "id": "steal", "name_th": "ฉกชิง", "mp": 6, "type": "utility", "element": "physical", "effect": "steal_item_or_gold", "target": "single_enemy" },
+    { "id": "night_phantom", "name_th": "เงารัตติกาล", "mp": 26, "type": "damage", "element": "dark", "power": 2.7, "target": "single_enemy" },
+
+    { "id": "sky_jump", "name_th": "ทะยานเวหา", "mp": 10, "type": "damage", "element": "wind", "power": 1.65, "target": "single_enemy" },
+    { "id": "gale_thrust", "name_th": "แทงหอกวายุ", "mp": 14, "type": "damage", "element": "wind", "power": 1.8, "target": "all_enemies" },
+    { "id": "dragon_blood", "name_th": "สายเลือดมังกร", "mp": 16, "type": "buff", "element": "wind_lightning", "effect": "atk_spd_up_3turns", "target": "self" },
+    { "id": "tempest_lance", "name_th": "หอกพายุอัสนี", "mp": 28, "type": "damage", "element": "wind_lightning", "power": 2.6, "target": "all_enemies" },
+
+    { "id": "dragon_wing_shelter", "name_th": "เกราะปีกเพลิง", "mp": 18, "type": "buff", "element": "fire", "effect": "wingShelter_2turns", "target": "all_party" },
+    { "id": "embers_of_life", "name_th": "ไออุ่นเพลิงฟื้นฟู", "mp": 22, "type": "heal_cleanse", "element": "fire", "power": 1.8, "target": "all_party" },
+    { "id": "ancient_roar", "name_th": "คำรามบรรพกาล", "mp": 20, "type": "buff", "element": "fire", "effect": "atk_up_and_haste", "target": "all_party" },
+    { "id": "safe_evacuation", "name_th": "โอบปีกถอนกำลัง", "mp": 15, "type": "utility", "element": "fire", "effect": "guaranteed_escape_non_boss", "target": "all_party" },
+
+    { "id": "soul_lantern", "name_th": "โคมไฟวิญญาณ", "mp": 12, "type": "damage", "element": "dark_ice", "power": 1.6, "target": "single_enemy" },
+    { "id": "curse_armor", "name_th": "สาปเกราะแตก", "mp": 16, "type": "debuff", "element": "dark", "effect": "def_mag_down_3turns", "target": "all_enemies" },
+    { "id": "life_siphon", "name_th": "สูบวิญญาณ", "mp": 20, "type": "drain", "element": "dark", "power": 1.9, "target": "single_enemy" },
+    { "id": "reaper_scythe", "name_th": "เคียวยมทูต", "mp": 34, "type": "damage", "element": "dark_ice", "power": 2.9, "target": "all_enemies" },
+
+    { "id": "brass_cannon", "name_th": "ปืนใหญ่ทองเหลือง", "mp": 12, "type": "damage", "element": "physical", "power": 1.7, "target": "single_enemy" },
+    { "id": "steam_barrier", "name_th": "ม่านไอน้ำ", "mp": 18, "type": "buff", "element": "lightning", "effect": "shield_30pct_2turns", "target": "all_party" },
+    { "id": "overdrive_repair", "name_th": "ซ่อมบำรุงฉุกเฉิน", "mp": 20, "type": "heal", "element": "lightning", "power": 2.4, "target": "self" },
+    { "id": "omega_beam", "name_th": "ลำแสงโอเมก้า", "mp": 38, "type": "damage", "element": "lightning_physical", "power": 3.1, "target": "all_enemies" }
+  ],
+  "limit_breaks": [
+    { "id": "lb_dawn_judgment", "owner": "hero", "name_th": "ทัณฑ์รุ่งอรุณนิรันดร์", "element": "light_fire", "power": 4.2, "target": "all_enemies" },
+    { "id": "lb_crimson_eclipse", "owner": "seth", "name_th": "ผ่าจันทราโลหิต", "element": "dark", "power": 4.5, "target": "single_enemy" },
+    { "id": "lb_celestial_grace", "owner": "elena", "name_th": "พระคุณแห่งสวรรค์", "element": "light", "effect": "full_heal_revive_all", "target": "all_party" },
+    { "id": "lb_volcanic_anvil", "owner": "bark", "name_th": "ทั่งภูเขาไฟถล่ม", "element": "earth_fire", "power": 4.0, "target": "all_enemies" },
+    { "id": "lb_astral_convergence", "owner": "luna", "name_th": "มหาเวทบรรจบดารา", "element": "multi_element", "power": 4.0, "target": "all_enemies" },
+    { "id": "lb_phantom_barrage", "owner": "raven", "name_th": "สังหารเงาพันคม", "element": "dark", "power": 4.6, "target": "single_enemy" },
+    { "id": "lb_sky_breaker", "owner": "vera", "name_th": "ทลายเวหาอัสนี", "element": "wind_lightning", "power": 4.3, "target": "all_enemies" },
+    { "id": "lb_wings_of_sanctuary", "owner": "infernus", "name_th": "ปีกเพลิงพิทักษ์นิรันดร์", "element": "fire", "effect": "full_heal_cleanse_shield50", "target": "all_party" },
+    { "id": "lb_requiem_of_souls", "owner": "vaelis", "name_th": "บทสวดวิญญาณมรณะ", "element": "dark_ice", "power": 4.4, "target": "all_enemies" },
+    { "id": "lb_titan_overload", "owner": "aura_0", "name_th": "ไททันโอเวอร์โหลด", "element": "lightning_physical", "power": 4.7, "target": "all_enemies" }
+  ],
+  "dual_techs": [
+    {
+      "id": "tech_flame_oath",
+      "members": ["hero", "infernus"],
+      "name_th": "ดาบสัตย์สาบานปีกเพลิง",
+      "mp_each": 25,
+      "element": "light_fire",
+      "power": 3.8,
+      "target": "all_enemies"
+    },
+    {
+      "id": "tech_royal_sanctuary",
+      "members": ["elena", "infernus"],
+      "name_th": "วิหารสุริยันคุ้มครอง",
+      "mp_each": 22,
+      "element": "light",
+      "effect": "heal_80pct_and_revive",
+      "target": "all_party"
+    },
+    {
+      "id": "tech_brother_blades",
+      "members": ["hero", "seth"],
+      "name_th": "ดาบคู่เกียรติยศ",
+      "mp_each": 20,
+      "element": "light",
+      "power": 3.5,
+      "target": "single_enemy"
+    },
+    {
+      "id": "tech_forge_storm",
+      "members": ["bark", "vera"],
+      "name_th": "ค้อนสายฟ้าทลายหิน",
+      "mp_each": 22,
+      "element": "earth_lightning",
+      "power": 3.4,
+      "target": "all_enemies"
+    }
+  ],
+  "triple_techs": [
+    {
+      "id": "triple_dawn_of_flames",
+      "members": ["hero", "elena", "infernus"],
+      "name_th": "รุ่งอรุณแห่งปีกเพลิงนิรันดร์",
+      "mp_each": 35,
+      "element": "light_fire",
+      "power": 5.5,
+      "effect": "heal_all_50pct",
+      "target": "all_enemies"
+    },
+    {
+      "id": "triple_elemental_cataclysm",
+      "members": ["luna", "vera", "infernus"],
+      "name_th": "มหาเวทธาตุถล่มฟ้า",
+      "mp_each": 38,
+      "element": "multi_element",
+      "power": 5.8,
+      "target": "all_enemies"
+    }
+  ]
+}

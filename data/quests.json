@@ -1,0 +1,107 @@
+{
+  "main_quests": [
+    {
+      "id": "mq_act1_escape",
+      "act": 1,
+      "title_th": "หลบหนีจากเงามืดแห่งบัลลังก์",
+      "zone_id": "zone1_castle_woods",
+      "level_req": 1,
+      "objectives": [
+        "พาเจ้าหญิงเอลีน่าหลบหนีออกจากปราสาทผ่านท่อระบายน้ำ",
+        "ปราบบอส Captain of the Guard ที่ประตูลับ",
+        "เดินทางผ่านป่าหมอกพิษไปยังเมืองชายแดน"
+      ],
+      "rewards": { "exp": 250, "gold": 300, "items": ["hi_potion"] }
+    },
+    {
+      "id": "mq_act2_split",
+      "act": 2,
+      "title_th": "เส้นทางที่แยกจากและดาบแห่งเกียรติยศ",
+      "zone_id": "zone2_mines_ice",
+      "level_req": 12,
+      "objectives": [
+        "สาย A: ช่วยลุงบาร์กเคลียร์เหมืองร้างและปราบ Cyclops",
+        "สาย B: เดินทางเข้าถ้ำผลึกน้ำแข็งและดวลกับอัศวินหลวงเซธ",
+        "รวบรวมทีมที่เมืองชายแดน"
+      ],
+      "rewards": { "exp": 850, "gold": 900, "items": ["ether", "phoenix_feather"] }
+    },
+    {
+      "id": "mq_act3_seals",
+      "act": 3,
+      "title_th": "สามตราประทับธาตุและปีกเพลิงที่ถูกจองจำ",
+      "zone_id": "zone3_sky_seals",
+      "level_req": 22,
+      "objectives": [
+        "ปลดล็อกตราประทับป่า น้ำแข็ง และสายฟ้า",
+        "ปราบ Guardian of the 3 Elemental Seals",
+        "บุกหอคอยมังกรเพื่อปลดโซ่ตรวนให้อินเฟอร์นัส"
+      ],
+      "rewards": { "exp": 2400, "gold": 2500 }
+    },
+    {
+      "id": "mq_act4_ruin",
+      "act": 4,
+      "title_th": "รุ่งอรุณเหนือโลกที่ล่มสลาย",
+      "zone_id": "zone5_volcano_ruin",
+      "level_req": 45,
+      "objectives": [
+        "รวบรวมพรรคพวกกลับมาให้ครบในยุค World of Ruin",
+        "ปลดล็อกอินเฟอร์นัส (Backline Guardian) และเขี้ยวเพลิงบรรพกาลก่อนบุกปราสาทมาลคอร์",
+        "บุกปราสาทมาลคอร์ ปราบ Fallen Seth และ Corrupted Royal Pair",
+        "โค่นจักรพรรดิมาลคอร์ทั้ง 3 เฟส"
+      ],
+      "rewards": { "exp": 15000, "gold": 20000, "unlock_party": "infernus", "relic": "rel_ancient_fang", "unlock_mode": "post_game_spire" }
+    }
+  ],
+  "character_quests": [
+    {
+      "id": "cq_bark_volcan",
+      "owner": "bark",
+      "title_th": "เตาหลอมที่คลุ้มคลั่ง",
+      "boss_id": "volcan_automaton",
+      "zone_id": "zone2_mines_ice",
+      "rewards": { "weapon": "wp_earth_stone_hammer", "unlock_secret": "aura_0_hint" }
+    },
+    {
+      "id": "cq_luna_archivist",
+      "owner": "luna",
+      "title_th": "หอสมุดต้องสาปกับคัมภีร์ที่สาบสูญ",
+      "boss_id": "cursed_archivist",
+      "zone_id": "zone4_sea_ruins",
+      "rewards": { "skill": "starfall_meteor" }
+    },
+    {
+      "id": "cq_raven_guild",
+      "owner": "raven",
+      "title_th": "สะสางบัญชีเงาอดีต",
+      "boss_id": "traitor_guildmaster",
+      "zone_id": "zone4_sea_ruins",
+      "rewards": { "item": "rage_tonic", "title": "Shadowblade" }
+    },
+    {
+      "id": "cq_vera_wyrm",
+      "owner": "vera",
+      "title_th": "บททดสอบสายเลือดมังกร",
+      "boss_id": "tempest_wyrm",
+      "zone_id": "zone3_sky_seals",
+      "rewards": { "weapon": "wp_dragonscale_spear" }
+    }
+  ],
+  "bounty_hunts": [
+    { "id": "bh_1", "rank": 1, "boss_id": "sand_king", "reward_gold": 5000, "zone_id": "zone4_sea_ruins" },
+    { "id": "bh_2", "rank": 2, "boss_id": "abyssal_kraken", "reward_gold": 9000, "zone_id": "zone4_sea_ruins" },
+    { "id": "bh_3", "rank": 3, "boss_id": "headless_rider", "reward_gold": 14000, "zone_id": "zone4_sea_ruins", "time_condition": "night_only" },
+    { "id": "bh_4", "rank": 4, "boss_id": "elder_griffin", "reward_gold": 20000, "zone_id": "zone3_sky_seals" }
+  ],
+  "post_game": [
+    {
+      "id": "pg_spire_100f",
+      "title_th": "หอคอยบททดสอบ 100 ชั้น (Spire of Trials)",
+      "zone_id": "zone6_spire_100f",
+      "boss_id": "aurelius_100f",
+      "party_rule": "2_teams_of_4_switch_phase",
+      "rewards": { "relic": "rel_chronos_ring" }
+    }
+  ]
+}

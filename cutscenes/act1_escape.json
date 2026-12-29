@@ -1,0 +1,29 @@
+{
+  "cutscene_id": "act1_escape_sewer_gate",
+  "zone_id": "zone1_castle_woods",
+  "bgm": "bgm_tension_escape",
+  "events": [
+    { "type": "fade_in", "duration_ms": 600 },
+    { "type": "camera_pan", "target": "sewer_gate", "duration_ms": 800 },
+    {
+      "type": "dialog",
+      "speaker": "elena",
+      "name_th": "เจ้าหญิงเอลีน่า",
+      "portrait": "assets/sprites/party/elena_early.png",
+      "text": "ทางออกอยู่ข้างหน้าแล้ว... แต่ดูเหมือนทหารของมาลคอร์จะดักรออยู่!"
+    },
+    {
+      "type": "dialog",
+      "speaker": "hero",
+      "name_th": "อัศวินตัวเอก",
+      "portrait": "assets/sprites/party/hero_early.png",
+      "text": "อยู่ข้างหลังผมไว้ครับองค์หญิง ผมจะเปิดทางให้เอง!"
+    },
+    {
+      "type": "start_battle",
+      "enemies": ["captain_of_the_guard", "royal_foot_soldier", "royal_foot_soldier"],
+      "can_escape": false,
+      "on_victory": "cutscene_act1_woods_arrival"
+    }
+  ]
+}

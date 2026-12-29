@@ -1,0 +1,20 @@
+{
+  "limit_break": {
+    "hero": {
+      "id": "lb_dawn_judgment",
+      "name_th": "ทัณฑ์รุ่งอรุณนิรันดร์",
+      "type": "damage_all",
+      "power_multiplier": 4.2,
+      "element": "light_fire",
+      "effect": "สร้างความเสียหายธาตุแสง/ไฟอย่างรุนแรงใส่ศัตรูทั้งหมด และล้างบัฟศัตรู"
+    },
+    "infernus": {
+      "id": "lb_wings_of_sanctuary",
+      "name_th": "ปีกเพลิงพิทักษ์นิรันดร์",
+      "type": "party_support",
+      "power_multiplier": 0,
+      "element": "fire",
+      "effect": "ฟื้นฟู HP 100% ล้างสถานะผิดปกติทั้งหมด และกางเกราะกันดาเมจ 50% ให้ทีม 2 เทิร์น"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "consumables": [
+    { "id": "potion", "name_th": "ยาฟื้นพลัง", "effect": "heal_hp", "value": 120, "price": 50 },
+    { "id": "hi_potion", "name_th": "ยาฟื้นพลังอย่างดี", "effect": "heal_hp", "value": 600, "price": 220 },
+    { "id": "elixir", "name_th": "น้ำอมฤต", "effect": "full_hp_mp", "value": 100, "price": 1200 },
+    { "id": "ether", "name_th": "น้ำยาฟื้นมานา", "effect": "heal_mp", "value": 40, "price": 180 },
+    { "id": "antidote", "name_th": "ยาถอนพิษ", "effect": "cleanse_poison", "price": 40 },
+    { "id": "phoenix_feather", "name_th": "ขนนกฟีนิกซ์", "effect": "revive_50pct", "price": 500 },
+    { "id": "rage_tonic", "name_th": "น้ำยาปลุกโทสะ", "effect": "add_rage_50", "price": 750 }
+  ],
+  "weapons": [
+    { "id": "wp_squire_sword", "name_th": "ดาบทหารฝึกหัด", "owner": "hero", "atk": 12, "price": 100 },
+    { "id": "wp_dawn_oath", "name_th": "ดาบรุ่งอรุณนิรันดร์", "owner": "hero", "atk": 145, "mag": 35, "element": "light_fire", "price": 0 },
+    { "id": "wp_vanguard_greatsword", "name_th": "ดาบใหญ่ราชสำนัก", "owner": "seth", "atk": 148, "def": 10, "element": "physical_dark", "price": 0 },
+    { "id": "wp_sun_crown_staff", "name_th": "คทามงกุฎสุริยัน", "owner": "elena", "mag": 120, "mp": 30, "element": "light", "price": 0 },
+    { "id": "wp_earth_stone_hammer", "name_th": "ค้อนศิลาปฐพี", "owner": "bark", "atk": 135, "def": 20, "element": "earth", "price": 0 },
+    { "id": "wp_astral_rod", "name_th": "คทาดาราจักร", "owner": "luna", "mag": 142, "mp": 40, "element": "multi_element", "price": 0 },
+    { "id": "wp_nightshade_daggers", "name_th": "กริชเงารัตติกาล", "owner": "raven", "atk": 128, "spd": 25, "element": "dark", "price": 0 },
+    { "id": "wp_dragonscale_spear", "name_th": "หอกเกล็ดมังกร", "owner": "vera", "atk": 138, "spd": 15, "element": "wind_lightning", "price": 0 },
+    { "id": "wp_infernal_fangs", "name_th": "เขี้ยวเพลิงสุริยัน", "owner": "infernus", "atk": 110, "def": 35, "mag": 85, "element": "fire", "price": 0 },
+    { "id": "wp_soul_reaper_scythe", "name_th": "เคียวเกี่ยววิญญาณ", "owner": "vaelis", "atk": 105, "mag": 138, "element": "dark_ice", "price": 0 },
+    { "id": "wp_omega_cannon", "name_th": "ปืนใหญ่โอเมก้า", "owner": "aura_0", "atk": 152, "def": 25, "element": "lightning_physical", "price": 0 }
+  ],
+  "armors": [
+    { "id": "arm_leather_vest", "name_th": "เสื้อเกราะหนัง", "def": 8, "mag_def": 4, "price": 80 },
+    { "id": "arm_iron_plate", "name_th": "เกราะเหล็กกล้า", "def": 24, "mag_def": 10, "price": 450 },
+    { "id": "arm_royal_aegis", "name_th": "เกราะหลวงแห่งแสง", "def": 62, "mag_def": 45, "element_resist": "light", "price": 2400 },
+    { "id": "arm_dragon_scale_mail", "name_th": "เกราะเกล็ดมังกร", "def": 78, "mag_def": 60, "element_resist": "fire", "price": 4800 },
+    { "id": "arm_archmage_robe", "name_th": "เสื้อคลุมจอมเวท", "def": 40, "mag_def": 75, "mp_bonus": 40, "price": 3200 },
+    { "id": "arm_shadow_cloak", "name_th": "ผ้าคลุมเงามืด", "def": 48, "mag_def": 52, "spd_bonus": 15, "price": 3600 }
+  ],
+  "accessories": [
+    { "id": "acc_power_ring", "name_th": "แหวนพละกำลัง", "effect": "atk_up_15", "price": 600 },
+    { "id": "acc_spirit_amulet", "name_th": "เครื่องรางวิญญาณ", "effect": "mag_up_15", "price": 600 },
+    { "id": "acc_haste_boots", "name_th": "รองเท้าเร่งความเร็ว", "effect": "spd_up_12", "price": 950 },
+    { "id": "acc_flame_charm", "name_th": "จี้กันไฟ", "effect": "fire_resist_50pct", "price": 800 },
+    { "id": "acc_fury_emblem", "name_th": "ตราโทสะ", "effect": "rage_gain_up_30pct", "price": 1500 },
+    { "id": "acc_crown_shard", "name_th": "เศษมงกุฎโบราณ", "effect": "all_stats_up_10", "price": 3000 }
+  ],
+  "relics": [
+    { "id": "rel_ancient_fang", "name_th": "เขี้ยวเพลิงบรรพกาล", "effect": "infernus_def_up_30pct", "note": "ปลดล็อกเมื่อช่วยอินเฟอร์นัสในองก์ 3" },
+    { "id": "rel_chronos_ring", "name_th": "แหวนแห่งกาลเวลา", "effect": "atb_start_50pct", "note": "ดรอปจากบอสลับหอคอยบททดสอบ" }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "cutscene_id": "act4_malcor_throne",
+  "zone_id": "zone5_volcano_ruin",
+  "bgm": "bgm_final_eclipse",
+  "events": [
+    { "type": "fade_in", "duration_ms": 800 },
+    { "type": "camera_pan", "target": "obsidian_throne", "duration_ms": 1000 },
+    {
+      "type": "dialog",
+      "speaker": "malcor",
+      "name_th": "จักรพรรดิมาลคอร์",
+      "portrait": "assets/sprites/bosses/malcor_phase3.png",
+      "text": "โลกใบเก่าได้พังทลายลงแล้ว... ต่อหน้าพลังแห่งสุริยคราส พวกเจ้าไม่มีทางรอด!"
+    },
+    {
+      "type": "dialog",
+      "speaker": "elena",
+      "name_th": "เจ้าหญิงเอลีน่า",
+      "portrait": "assets/sprites/party/elena_late.png",
+      "text": "ตราบใดที่พวกเรายังยืนอยู่ด้วยกัน แสงแห่งรุ่งอรุณจะไม่มีวันดับลง!"
+    },
+    {
+      "type": "dialog",
+      "speaker": "infernus",
+      "name_th": "อินเฟอร์นัส",
+      "portrait": "assets/sprites/party/infernus_awakened.png",
+      "text": "ข้ากลับมาตามสัญญาแล้ว! จงยืนอยู่ใต้ปีกของข้า ข้าจะปกป้องพวกเจ้าจนถึงวินาทีสุดท้าย!"
+    },
+    { "type": "unlock_party", "character_id": "infernus" },
+    { "type": "grant_relic", "relic_id": "rel_ancient_fang" },
+    {
+      "type": "start_battle",
+      "enemies": ["malcor_phase3"],
+      "can_escape": false,
+      "on_victory": "cutscene_ending_credits"
+    }
+  ]
+}

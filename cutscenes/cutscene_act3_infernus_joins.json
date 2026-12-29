@@ -1,0 +1,31 @@
+{
+  "cutscene_id": "cutscene_act3_infernus_joins",
+  "zone_id": "zone3_sky_seals",
+  "bgm": "bgm_wings_of_flame",
+  "events": [
+    { "type": "fade_in", "duration_ms": 600 },
+    { "type": "camera_pan", "target": "dragon_altar", "duration_ms": 900 },
+    {
+      "type": "dialog",
+      "speaker": "infernus",
+      "name_th": "อินเฟอร์นัส",
+      "portrait": "assets/sprites/party/infernus_bound.png",
+      "text": "โซ่ตรวนอาคม... แตกสลายหมดแล้ว! แต่บาดแผลจากผนึกยังลึกนัก ข้ายังไม่อาจร่วมรบเต็มกำลังได้ในตอนนี้"
+    },
+    {
+      "type": "dialog",
+      "speaker": "vera",
+      "name_th": "เวร่า",
+      "portrait": "assets/sprites/party/vera_early.png",
+      "text": "รีบบินไปพักฟื้นก่อนเถอะท่านอินเฟอร์นัส... พวกเราจะฝ่าฟันต่อไปเอง"
+    },
+    {
+      "type": "dialog",
+      "speaker": "infernus",
+      "name_th": "อินเฟอร์นัส",
+      "portrait": "assets/sprites/party/infernus_bound.png",
+      "text": "ขอบใจมากเหล่าผู้ถือคำสัตย์... ข้าขอสัญญา เมื่อศึกตัดสินกับมาลคอร์มาถึง ปีกเพลิงของข้าจะกลับมาอยู่เคียงข้างพวกเจ้า!"
+    },
+    { "type": "open_zone", "zone_id": "zone3_sky_seals" }
+  ]
+}

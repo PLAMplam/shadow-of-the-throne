@@ -1,0 +1,237 @@
+{
+  "party": [
+    {
+      "id": "hero",
+      "name": "Hero (Knight)",
+      "name_th": "อัศวินตัวเอก",
+      "role": "Balanced / Vanguard",
+      "type": "primary",
+      "default_row": "front",
+      "element": "light_fire",
+      "forms": {
+        "early": {
+          "title": "Royal Squire",
+          "sprite": "assets/sprites/party/hero_early.png"
+        },
+        "late": {
+          "title": "Dawn Oath Knight",
+          "sprite": "assets/sprites/party/hero_late.png"
+        }
+      },
+      "base_stats": { "hp": 120, "mp": 25, "atk": 18, "def": 14, "mag": 10, "spd": 12 },
+      "growth": { "hp": 22, "mp": 4, "atk": 3.5, "def": 2.8, "mag": 1.8, "spd": 1.5 },
+      "skills": ["slash", "dawn_cleave", "oath_guard", "sunlight_blade"]
+    },
+    {
+      "id": "seth",
+      "name": "Seth",
+      "name_th": "เซธ",
+      "role": "Heavy Attacker / Bruiser",
+      "type": "primary",
+      "default_row": "front",
+      "element": "physical_dark",
+      "forms": {
+        "early": {
+          "title": "Royal Vanguard",
+          "sprite": "assets/sprites/party/seth_early.png"
+        },
+        "late": {
+          "title": "Fallen Seth (Redeemed)",
+          "sprite": "assets/sprites/party/seth_late.png"
+        }
+      },
+      "base_stats": { "hp": 145, "mp": 15, "atk": 22, "def": 16, "mag": 6, "spd": 9 },
+      "growth": { "hp": 26, "mp": 2.5, "atk": 4.2, "def": 3.2, "mag": 1.0, "spd": 1.2 },
+      "skills": ["heavy_strike", "honor_breaker", "crimson_cross", "iron_will"]
+    },
+    {
+      "id": "elena",
+      "name": "Princess Elena",
+      "name_th": "เจ้าหญิงเอลีน่า",
+      "role": "White Mage / Healer",
+      "type": "primary",
+      "default_row": "back",
+      "element": "light",
+      "forms": {
+        "early": {
+          "title": "Exiled Princess",
+          "sprite": "assets/sprites/party/elena_early.png"
+        },
+        "late": {
+          "title": "Sun Princess",
+          "sprite": "assets/sprites/party/elena_late.png"
+        }
+      },
+      "base_stats": { "hp": 85, "mp": 55, "atk": 7, "def": 9, "mag": 19, "spd": 11 },
+      "growth": { "hp": 14, "mp": 8.5, "atk": 1.0, "def": 1.6, "mag": 3.8, "spd": 1.4 },
+      "skills": ["holy_light", "heal_wind", "purify", "sun_crown_blessing"]
+    },
+    {
+      "id": "bark",
+      "name": "Bark",
+      "name_th": "ลุงบาร์ก",
+      "role": "Tank / Blacksmith",
+      "type": "primary",
+      "default_row": "front",
+      "element": "earth_fire",
+      "forms": {
+        "early": {
+          "title": "Master Blacksmith",
+          "sprite": "assets/sprites/party/bark_early.png"
+        },
+        "late": {
+          "title": "Forge Master",
+          "sprite": "assets/sprites/party/bark_late.png"
+        }
+      },
+      "base_stats": { "hp": 160, "mp": 20, "atk": 20, "def": 18, "mag": 8, "spd": 7 },
+      "growth": { "hp": 28, "mp": 3, "atk": 3.6, "def": 3.8, "mag": 1.2, "spd": 0.9 },
+      "skills": ["hammer_crush", "temper_weapon", "earth_shatter", "anvil_wall"]
+    },
+    {
+      "id": "luna",
+      "name": "Luna",
+      "name_th": "ลูน่า",
+      "role": "Black Mage / Elemental",
+      "type": "primary",
+      "default_row": "back",
+      "element": "multi_element",
+      "forms": {
+        "early": {
+          "title": "Apprentice Mage",
+          "sprite": "assets/sprites/party/luna_early.png"
+        },
+        "late": {
+          "title": "Archmage",
+          "sprite": "assets/sprites/party/luna_late.png"
+        }
+      },
+      "base_stats": { "hp": 78, "mp": 65, "atk": 6, "def": 7, "mag": 23, "spd": 12 },
+      "growth": { "hp": 13, "mp": 9.5, "atk": 0.9, "def": 1.3, "mag": 4.4, "spd": 1.6 },
+      "skills": ["fire_bolt", "frost_nova", "thunder_call", "starfall_meteor"]
+    },
+    {
+      "id": "raven",
+      "name": "Raven",
+      "name_th": "เรเวน",
+      "role": "Assassin / Speedster",
+      "type": "primary",
+      "default_row": "front",
+      "element": "dark",
+      "forms": {
+        "early": {
+          "title": "Street Rogue",
+          "sprite": "assets/sprites/party/raven_early.png"
+        },
+        "late": {
+          "title": "Shadowblade",
+          "sprite": "assets/sprites/party/raven_late.png"
+        }
+      },
+      "base_stats": { "hp": 95, "mp": 30, "atk": 17, "def": 9, "mag": 11, "spd": 18 },
+      "growth": { "hp": 16, "mp": 4.5, "atk": 3.4, "def": 1.6, "mag": 1.9, "spd": 2.6 },
+      "skills": ["backstab", "smoke_bomb", "steal", "night_phantom"]
+    },
+    {
+      "id": "vera",
+      "name": "Vera",
+      "name_th": "เวร่า",
+      "role": "Dragoon / Wind Lancer",
+      "type": "primary",
+      "default_row": "front",
+      "element": "wind_lightning",
+      "forms": {
+        "early": {
+          "title": "Half-Dragon Lancer",
+          "sprite": "assets/sprites/party/vera_early.png"
+        },
+        "late": {
+          "title": "Dragon Champion",
+          "sprite": "assets/sprites/party/vera_late.png"
+        }
+      },
+      "base_stats": { "hp": 115, "mp": 28, "atk": 19, "def": 12, "mag": 13, "spd": 15 },
+      "growth": { "hp": 20, "mp": 4.2, "atk": 3.7, "def": 2.2, "mag": 2.3, "spd": 2.1 },
+      "skills": ["sky_jump", "gale_thrust", "dragon_blood", "tempest_lance"]
+    },
+    {
+      "id": "infernus",
+      "name": "Infernus",
+      "name_th": "อินเฟอร์นัส (มังกรแดงเพลิง)",
+      "role": "Support / Backline Guardian",
+      "type": "primary",
+      "default_row": "guardian_back",
+      "locked_row": true,
+      "element": "fire",
+      "forms": {
+        "early": {
+          "title": "Bound Flame Dragon",
+          "sprite": "assets/sprites/party/infernus_bound.png"
+        },
+        "late": {
+          "title": "Awakened Guardian Dragon",
+          "sprite": "assets/sprites/party/infernus_awakened.png"
+        }
+      },
+      "base_stats": { "hp": 240, "mp": 50, "atk": 14, "def": 22, "mag": 18, "spd": 10 },
+      "growth": { "hp": 42, "mp": 7.0, "atk": 2.2, "def": 4.0, "mag": 3.0, "spd": 1.3 },
+      "passive": {
+        "id": "wing_canopy",
+        "name": "ปีกเพลิงคุ้มครอง",
+        "effect": "ลดความเสียหายธาตุไฟให้ปาร์ตี้ 25% และมีโอกาส 30% กางปีกรับดาเมจแทนเพื่อนที่ HP ต่ำกว่า 30%"
+      },
+      "skills": [
+        "dragon_wing_shelter",
+        "embers_of_life",
+        "ancient_roar",
+        "safe_evacuation"
+      ]
+    },
+    {
+      "id": "vaelis",
+      "name": "Vaelis",
+      "name_th": "วาลิส",
+      "role": "Necromancer / Debuffer",
+      "type": "secret",
+      "unlock_quest": "graveyard_island_act4",
+      "default_row": "back",
+      "element": "dark_ice",
+      "forms": {
+        "early": {
+          "title": "Crypt Keeper",
+          "sprite": "assets/sprites/party/vaelis_early.png"
+        },
+        "late": {
+          "title": "Soul Reaper",
+          "sprite": "assets/sprites/party/vaelis_late.png"
+        }
+      },
+      "base_stats": { "hp": 90, "mp": 60, "atk": 11, "def": 9, "mag": 22, "spd": 13 },
+      "growth": { "hp": 15, "mp": 9.0, "atk": 1.8, "def": 1.5, "mag": 4.2, "spd": 1.8 },
+      "skills": ["soul_lantern", "curse_armor", "life_siphon", "reaper_scythe"]
+    },
+    {
+      "id": "aura_0",
+      "name": "Aura-0",
+      "name_th": "ออร่า-ศูนย์",
+      "role": "Fortress / Steam Artillery",
+      "type": "secret",
+      "unlock_quest": "forgotten_lab_bark_act4",
+      "default_row": "front",
+      "element": "lightning_physical",
+      "forms": {
+        "early": {
+          "title": "Cursed Steam Armor",
+          "sprite": "assets/sprites/party/aura0_early.png"
+        },
+        "late": {
+          "title": "Titan Form",
+          "sprite": "assets/sprites/party/aura0_late.png"
+        }
+      },
+      "base_stats": { "hp": 185, "mp": 35, "atk": 19, "def": 24, "mag": 14, "spd": 6 },
+      "growth": { "hp": 34, "mp": 5.5, "atk": 3.5, "def": 4.5, "mag": 2.4, "spd": 0.7 },
+      "skills": ["brass_cannon", "steam_barrier", "overdrive_repair", "omega_beam"]
+    }
+  ]
+}

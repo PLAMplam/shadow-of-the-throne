@@ -1,0 +1,1358 @@
+import { MapLoader } from "./map_loader.js";
+import { BattleSystem } from "./battle.js";
+import { UIController } from "./ui.js";
+import { audio } from "./audio.js";
+import {
+  EQUIP_SLOTS,
+  getEquippableItems,
+  findItemById,
+  applyEffectiveStats,
+  previewEquipDiff,
+  formatDiffTag,
+  equipItem,
+  hasSaveData,
+  saveGameState,
+  loadGameState
+} from "./equipment.js";
+
+const canvas = document.getElementById("game-canvas");
+const ctx = canvas.getContext("2d");
+const ui = new UIController();
+
+const state = {
+  mode: "TITLE", // TITLE | CUTSCENE | EXPLORE | BATTLE
+  gold: 200,
+  level: 1,
+  exp: 0,
+  zone: 1,
+  timeOfDay: "day", // day | night
+  partyRoster: [],
+  // Start Acts 1-3 without Infernus; Backline Guardian unlocks in Act 4 before Malcor
+  activePartyIds: ["hero", "elena", "seth"],
+  skills: [],
+  items: [],
+  quests: [],
+  enemiesDb: null,
+  mapLoader: null,
+  battle: null,
+  player: { x: 2, y: 5, moveCooldown: 0, stepsSinceEncounter: 0 },
+  cutscene: { lines: [], idx: 0, act: "", onDone: null },
+  keys: new Set(),
+  lastTime: 0,
+  time: 0
+};
+
+const PARTY_COLORS = {
+  hero: "#d4af6a",
+  seth: "#a78bfa",
+  elena: "#f9a8d4",
+  bark: "#b45309",
+  luna: "#4ade80",
+  raven: "#38bdf8",
+  vera: "#60a5fa",
+  infernus: "#f97316",
+  vaelis: "#c084fc",
+  aura_0: "#facc15"
+};
+
+function buildMemberRuntime(p) {
+  const stats = p.base_stats || p.base;
+  const row = p.default_row || p.position || "front";
+  const isGuardian = row === "guardian_back" || row === "back_dragon";
+  return {
+    ...p,
+    position: isGuardian ? "back_dragon" : row,
+    lockedBackline: Boolean(p.locked_row || p.lockedBackline),
+    color: p.color || PARTY_COLORS[p.id] || "#d4af6a",
+    tier: p.type || p.tier || "primary",
+    unlocked: p.type !== "secret" && p.id !== "infernus",
+    equipped: { weapon: p.id === "hero" ? "wp_squire_sword" : null, armor: null, accessory: null },
+    level: state.level,
+    maxHp: stats.hp,
+    hp: stats.hp,
+    maxMp: stats.mp,
+    mp: stats.mp,
+    atk: stats.atk,
+    def: stats.def,
+    mag: stats.mag,
+    spd: stats.spd
+  };
+}
+
+function getActiveParty() {
+  return state.activePartyIds
+    .map((id) => state.partyRoster.find((p) => p.id === id))
+    .filter(Boolean);
+}
+
+function refreshHud() {
+  if (!state.mapLoader?.currentMap) return;
+  ui.updateHud(state.mapLoader.currentMap.name, state.mapLoader.currentMap.act, state.gold, state.timeOfDay);
+}
+
+function toggleTimeOfDay() {
+  state.timeOfDay = state.timeOfDay === "day" ? "night" : "day";
+  refreshHud();
+  audio.playSfx("menu_move");
+  if (state.mode === "EXPLORE") {
+    audio.playBgm("explore", { isNight: state.timeOfDay === "night" });
+  }
+  ui.toast(state.timeOfDay === "night" ? "☾ เปลี่ยนเป็นเวลากลางคืน — มอนสเตอร์กลางคืนปรากฏตัว!" : "☀ เปลี่ยนเป็นเวลากลางวัน");
+}
+
+async function init() {
+  try {
+    const [partyJson, enemiesDb, skills, items, quests, lbJson, ultJson] = await Promise.all([
+      fetch("data/party.json").then((r) => r.json()),
+      fetch("data/enemies.json").then((r) => r.json()),
+      fetch("data/skills.json").then((r) => r.json()),
+      fetch("data/items.json").then((r) => r.json()),
+      fetch("data/quests.json").then((r) => r.json()),
+      fetch("data/limit_breaks.json").then((r) => r.json()),
+      fetch("data/enrage_ultimates.json").then((r) => r.json())
+    ]);
+
+    const partyList = Array.isArray(partyJson) ? partyJson : (partyJson.party || []);
+    state.partyRoster = partyList.map(buildMemberRuntime);
+    state.enemiesDb = enemiesDb;
+
+    // Normalize skills.json (supports both array and { skills, limit_breaks, dual_techs, triple_techs })
+    const rawSkills = Array.isArray(skills) ? skills : (skills.skills || []);
+    const rawDuals = Array.isArray(skills) ? [] : (skills.dual_techs || []);
+    const rawTriples = Array.isArray(skills) ? [] : (skills.triple_techs || []);
+    const mapSkillEffect = (s) => {
+      const e = s.effect;
+      if (e === "guaranteed_escape_non_boss") return "safe_flee";
+      if (e === "wingShelter_2turns" || e === "def_up_and_cover" || e === "def_up_all_2turns" || e === "shield_30pct_2turns") return "wing_shield";
+      if (e === "atk_up_and_haste" || e === "atk_up_3turns" || e === "atk_up_2turns" || e === "atk_spd_up_3turns") return "roar_haste";
+      if (e === "cleanse_all_debuffs" || s.type === "heal_cleanse" || s.type === "cleanse") return "warmth_heal_cleanse";
+      if (s.type === "heal" || s.type === "buff_heal") return "heal_all";
+      return e;
+    };
+    const normSkills = rawSkills.map((s) => ({
+      ...s,
+      name: s.name || s.name_th || s.id,
+      effect: mapSkillEffect(s),
+      heal: s.heal ?? (s.power ? Math.round(s.power * 55) : 60)
+    }));
+    const normDuals = rawDuals.map((t) => ({
+      ...t,
+      name: t.name || t.name_th || t.id,
+      type: "dual_tech",
+      actors: t.actors || t.members || [],
+      mp: t.mp ?? t.mp_each ?? 20,
+      effect: t.effect === "heal_80pct_and_revive" ? "heal_all" : t.effect,
+      heal: t.heal ?? 140
+    }));
+    const normTriples = rawTriples.map((t) => ({
+      ...t,
+      name: t.name || t.name_th || t.id,
+      type: "triple_tech",
+      actors: t.actors || t.members || [],
+      mp: t.mp ?? t.mp_each ?? 35,
+      heal: t.heal ?? 180
+    }));
+    state.skills = [...normSkills, ...normDuals, ...normTriples];
+
+    // Merge limit_breaks from skills.json and limit_breaks.json
+    const mergedLimitBreaks = { ...(lbJson.limit_break || {}) };
+    if (!Array.isArray(skills) && Array.isArray(skills.limit_breaks)) {
+      for (const lb of skills.limit_breaks) {
+        if (!lb.owner) continue;
+        mergedLimitBreaks[lb.owner] = {
+          ...mergedLimitBreaks[lb.owner],
+          ...lb,
+          type: (lb.effect === "full_heal_cleanse_shield50" || lb.effect === "full_heal_revive_all") ? "party_support"
+            : (lb.target === "single_enemy" ? "damage_single" : "damage_all"),
+          power_multiplier: lb.power_multiplier ?? lb.power ?? 4.0
+        };
+      }
+    }
+
+    // Normalize items.json (supports both array and { consumables, weapons, relics })
+    if (Array.isArray(items)) {
+      state.items = items;
+    } else {
+      const startQty = { potion: 6, hi_potion: 3, elixir: 2, ether: 4, antidote: 4, phoenix_feather: 2, rage_tonic: 2 };
+      const consumables = (items.consumables || []).map((it) => ({
+        ...it,
+        name: it.name || it.name_th || it.id,
+        type: "consumable",
+        qty: it.qty ?? startQty[it.id] ?? 1,
+        desc: it.desc || `${it.effect}${it.value ? ` (${it.value})` : ""} • ${it.price}G`
+      }));
+      const weapons = (items.weapons || []).map((w) => ({
+        ...w,
+        name: w.name || w.name_th || w.id,
+        type: "weapon",
+        qty: w.qty ?? 1,
+        desc: w.desc || `อาวุธสำหรับ ${w.owner || "ทุกคน"}${w.atk ? ` • ATK +${w.atk}` : ""}${w.mag ? ` • MAG +${w.mag}` : ""}${w.def ? ` • DEF +${w.def}` : ""}${w.mp ? ` • MP +${w.mp}` : ""}${w.spd ? ` • SPD +${w.spd}` : ""}`
+      }));
+      const armors = (items.armors || []).map((a) => ({
+        ...a,
+        name: a.name || a.name_th || a.id,
+        type: "armor",
+        qty: a.qty ?? 1,
+        desc: a.desc || `DEF +${a.def ?? 0} • MDEF +${a.mag_def ?? 0}${a.mp_bonus ? ` • MP +${a.mp_bonus}` : ""}${a.spd_bonus ? ` • SPD +${a.spd_bonus}` : ""}${a.element_resist ? ` • ต้าน ${a.element_resist}` : ""} • ${a.price}G`
+      }));
+      const accessories = (items.accessories || []).map((acc) => ({
+        ...acc,
+        name: acc.name || acc.name_th || acc.id,
+        type: "accessory",
+        qty: acc.qty ?? 1,
+        desc: acc.desc || `${acc.effect} • ${acc.price}G`
+      }));
+      const relics = (items.relics || []).map((r) => ({
+        ...r,
+        name: r.name || r.name_th || r.id,
+        type: "relic",
+        qty: r.qty ?? 1,
+        desc: r.note || r.effect || ""
+      }));
+      state.items = [...consumables, ...weapons, ...armors, ...accessories, ...relics];
+    }
+    state.quests = quests;
+    for (const m of state.partyRoster) {
+      applyEffectiveStats(m, state.items);
+      m.hp = m.maxHp;
+      m.mp = m.maxMp;
+    }
+    state.mapLoader = new MapLoader(enemiesDb);
+
+    await state.mapLoader.loadZone(1);
+    const sp = state.mapLoader.currentMap.spawn;
+    state.player.x = sp.x;
+    state.player.y = sp.y;
+
+    state.battle = new BattleSystem({
+      skills: state.skills,
+      items: state.items,
+      limitBreaks: mergedLimitBreaks,
+      enrageUltimates: ultJson.enrage_ultimate || {},
+      onBanner: (t) => ui.setBanner(t),
+      onEnd: handleBattleEnd
+    });
+
+    bindEvents();
+    const btnContinue = document.getElementById("btn-continue");
+    if (btnContinue) btnContinue.classList.toggle("hidden", !hasSaveData());
+    ui.setMode("TITLE");
+    refreshHud();
+
+    requestAnimationFrame(loop);
+  } catch (err) {
+    console.error(err);
+    ui.toast("ไม่สามารถโหลดข้อมูลเกมได้ (กรุณารันผ่าน HTTP server)");
+  }
+}
+
+function resolveBattleEnemyById(id) {
+  const fromBoss = state.mapLoader.bosses.find((b) => b.id === id);
+  if (fromBoss) return { ...fromBoss };
+  const fromCommon = state.mapLoader.enemies.find((e) => e.id === id);
+  if (fromCommon) return { ...fromCommon };
+  // Fallbacks for cutscene enemies not yet added to enemies.json
+  const fallbacks = {
+    captain_of_the_guard: {
+      id: "captain_of_the_guard",
+      name: "กัปตันองครักษ์ (Captain of the Guard)",
+      category: "boss",
+      enemy_tier: "midboss",
+      hp: 420, maxHp: 420, atk: 24, def: 12, mag: 10, spd: 12, exp: 180, gold: 150, color: "#f59e0b"
+    },
+    royal_foot_soldier: {
+      id: "royal_foot_soldier",
+      name: "ทหารราบหลวง (Royal Foot Soldier)",
+      category: "enemy",
+      enemy_tier: "common",
+      hp: 110, maxHp: 110, atk: 14, def: 6, mag: 4, spd: 10, exp: 40, gold: 28, color: "#94a3b8"
+    },
+    infernus_bound: {
+      id: "infernus_bound",
+      name: "อินเฟอร์นัสผู้ถูกจองจำ (Bound Infernus)",
+      category: "boss",
+      enemy_tier: "storyboss",
+      hp: 6800, maxHp: 6800, atk: 62, def: 42, mag: 58, spd: 20, exp: 1800, gold: 1600, color: "#f97316",
+      weakness: ["ice"], absorb: ["fire"],
+      enrage_ultimate: {
+        id: "ult_chained_inferno",
+        name_th: "เพลิงพิโรธปลดตรวน",
+        warning_text: "โซ่ตรวนอาคมกำลังร้อนแดง... เปลวไฟของอินเฟอร์นัสกำลังปะทุ!",
+        charge_turns: 1,
+        power_multiplier: 2.8,
+        target: "all_party"
+      }
+    }
+  };
+  return fallbacks[id]
+    ? { ...fallbacks[id] }
+    : { id, name: id, category: "enemy", enemy_tier: "common", hp: 100, maxHp: 100, atk: 14, def: 6, mag: 6, spd: 10, exp: 30, gold: 20, color: "#94a3b8" };
+}
+
+async function playCutscene(file, onDone = null) {
+  const res = await fetch(file);
+  const data = await res.json();
+  let lines = [];
+  let startBattleEvent = null;
+  let openZoneEvent = null;
+  const unlockPartyIds = [];
+  const grantRelicIds = [];
+  const unlockModes = [];
+  let creditsEvent = null;
+  if (Array.isArray(data.events)) {
+    for (const ev of data.events) {
+      if (ev.type === "dialog") {
+        lines.push({ speaker: ev.name_th || ev.speaker, text: ev.text, portrait: ev.portrait });
+      } else if (ev.type === "start_battle") {
+        startBattleEvent = ev;
+      } else if (ev.type === "open_zone") {
+        openZoneEvent = ev;
+      } else if (ev.type === "unlock_party" && ev.character_id) {
+        unlockPartyIds.push(ev.character_id);
+      } else if (ev.type === "grant_relic" && ev.relic_id) {
+        grantRelicIds.push(ev.relic_id);
+      } else if (ev.type === "unlock_mode" && ev.mode_id) {
+        unlockModes.push(ev.mode_id);
+      } else if (ev.type === "show_credits") {
+        creditsEvent = ev;
+      }
+    }
+  } else {
+    lines = data.lines || [];
+  }
+  const meta = data.act ? `${data.act} — ${data.title}` : (data.cutscene_id || "Cutscene");
+  state.cutscene = { lines, idx: 0, act: meta, startBattleEvent, openZoneEvent, unlockPartyIds, grantRelicIds, unlockModes, creditsEvent, onDone };
+  state.mode = "CUTSCENE";
+  ui.setMode("CUTSCENE");
+  showCurrentLine();
+}
+
+function showCurrentLine() {
+  const line = state.cutscene.lines[state.cutscene.idx];
+  if (!line) return finishCutscene();
+  ui.showDialog(line.speaker, line.text, state.cutscene.act);
+}
+
+async function finishCutscene() {
+  const cb = state.cutscene.onDone;
+  const battleEv = state.cutscene.startBattleEvent;
+  const zoneEv = state.cutscene.openZoneEvent;
+  const unlockIds = state.cutscene.unlockPartyIds || [];
+  const relicIds = state.cutscene.grantRelicIds || [];
+  const modes = state.cutscene.unlockModes || [];
+  const creditsEv = state.cutscene.creditsEvent;
+  state.cutscene.onDone = null;
+  state.cutscene.startBattleEvent = null;
+  state.cutscene.openZoneEvent = null;
+  state.cutscene.unlockPartyIds = [];
+  state.cutscene.grantRelicIds = [];
+  state.cutscene.unlockModes = [];
+  state.cutscene.creditsEvent = null;
+  for (const cid of unlockIds) {
+    const member = state.partyRoster.find((p) => p.id === cid);
+    if (member) {
+      member.unlocked = true;
+      if (!state.activePartyIds.includes(cid) && state.activePartyIds.length < 4) {
+        state.activePartyIds.push(cid);
+      }
+      ui.toast(`★ ${member.name_th || member.name} เข้าร่วมปาร์ตี้แล้ว!`);
+    }
+  }
+  for (const rid of relicIds) {
+    const relic = state.items.find((it) => it.id === rid);
+    if (relic && !relic.owned) {
+      relic.owned = true;
+      relic.qty = Math.max(1, relic.qty || 0);
+      if (rid === "rel_ancient_fang") {
+        const inf = state.partyRoster.find((p) => p.id === "infernus");
+        if (inf) inf.def = Math.round(inf.def * 1.3);
+      }
+      ui.toast(`◆ ได้รับเรลิก: ${relic.name_th || relic.name || rid}!`);
+    }
+  }
+  for (const mid of modes) {
+    if (!state.unlockedModes) state.unlockedModes = new Set();
+    state.unlockedModes.add(mid);
+    if (mid === "post_game_spire") {
+      ui.toast("★ ปลดล็อก Post-Game: หอคอยบททดสอบ 100 ชั้น (Spire of Trials)!");
+    }
+  }
+  if (creditsEv) {
+    state.mode = "EXPLORE";
+    ui.setMode("EXPLORE");
+    refreshHud();
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "text-align:center;padding:12px 6px;display:flex;flex-direction:column;gap:12px;align-items:center;";
+    wrap.innerHTML = `
+      <div style="font-size:12px;letter-spacing:0.22em;color:var(--gold)">FIN • THANK YOU FOR PLAYING</div>
+      <div style="font-size:20px;font-weight:700;color:var(--gold-bright)">${creditsEv.title || "Shadow of the Throne & Wings of Flame"}</div>
+      <div class="muted">ตำนานของเงาบัลลังก์กับปีกเพลิงจบลงอย่างบริบูรณ์<br>ปลดล็อกโหมด <strong>Post-Game: หอคอยบททดสอบ 100 ชั้น</strong> แล้ว</div>
+    `;
+    const btnSpire = document.createElement("button");
+    btnSpire.className = "btn-primary";
+    btnSpire.textContent = "เข้าสู่หอคอยบททดสอบ 100 ชั้น (Zone 6)";
+    btnSpire.onclick = async () => {
+      state.zone = 6;
+      await state.mapLoader.loadZone(6);
+      state.player.x = state.mapLoader.currentMap.spawn.x;
+      state.player.y = state.mapLoader.currentMap.spawn.y;
+      refreshHud();
+      ui.closeModal();
+    };
+    wrap.appendChild(btnSpire);
+    ui.openModal("End Credits", wrap);
+    if (cb) cb();
+    return;
+  }
+  if (battleEv && Array.isArray(battleEv.enemies) && battleEv.enemies.length) {
+    state.pendingVictoryCutscene = battleEv.on_victory || null;
+    const enemyList = battleEv.enemies.map(resolveBattleEnemyById);
+    const isBoss = battleEv.can_escape === false;
+    startBattle(enemyList, isBoss);
+    return;
+  }
+  if (zoneEv?.zone_id) {
+    const zones = await state.mapLoader.listZones();
+    const target = zones.find((z) => z.id === zoneEv.zone_id);
+    if (target && target.zone_id !== state.zone) {
+      state.zone = target.zone_id;
+      await state.mapLoader.loadZone(target.zone_id);
+      state.player.x = state.mapLoader.currentMap.spawn.x;
+      state.player.y = state.mapLoader.currentMap.spawn.y;
+    }
+  }
+  state.mode = "EXPLORE";
+  ui.setMode("EXPLORE");
+  refreshHud();
+  if (cb) cb();
+}
+
+function startBattle(enemyList, isBoss = false) {
+  if (!enemyList.length) return;
+  state.mode = "BATTLE";
+  ui.setMode("BATTLE");
+  state.battle.start(getActiveParty(), enemyList, isBoss);
+}
+
+function handleBattleEnd(outcome) {
+  for (const bp of outcome.party) {
+    const r = state.partyRoster.find((x) => x.id === bp.id);
+    if (r) {
+      r.hp = Math.max(1, bp.hp);
+      r.mp = bp.mp;
+      r.lb = bp.lb ?? 50;
+    }
+  }
+
+  if (outcome.result === "win") {
+    state.gold += outcome.gold;
+    state.exp += outcome.exp;
+    if (state.exp >= state.level * 120) {
+      state.level += 1;
+      for (const m of state.partyRoster) {
+        m.level = state.level;
+        applyEffectiveStats(m, state.items);
+        m.hp = m.maxHp;
+        m.mp = m.maxMp;
+      }
+      ui.toast(`เลเวลอัป! Lv.${state.level} ทั้งปาร์ตี้!`);
+    } else {
+      ui.toast(`ชนะ! +${outcome.exp} EXP, +${outcome.gold}G`);
+    }
+    if (outcome.isBoss) ui.toast("พิชิตบอสประจำโซนสำเร็จ!");
+    if (state.pendingVictoryCutscene) {
+      const nextId = state.pendingVictoryCutscene;
+      state.pendingVictoryCutscene = null;
+      fetch(`cutscenes/${nextId}.json`)
+        .then((res) => (res.ok ? playCutscene(`cutscenes/${nextId}.json`) : null))
+        .catch(() => null);
+      state.player.stepsSinceEncounter = 0;
+      refreshHud();
+      return;
+    }
+  } else if (outcome.result === "flee") {
+    state.pendingVictoryCutscene = null;
+    ui.toast("หลบหนีจากการต่อสู้ได้สำเร็จ");
+  } else if (outcome.result === "lose") {
+    state.pendingVictoryCutscene = null;
+    for (const m of state.partyRoster) {
+      m.hp = m.maxHp;
+      m.mp = m.maxMp;
+    }
+    ui.toast("ปาร์ตี้พ่ายแพ้ — ฟื้นฟูพลังที่จุดพักล่าสุด");
+  }
+
+  state.player.stepsSinceEncounter = 0;
+  state.mode = "EXPLORE";
+  ui.setMode("EXPLORE");
+  audio.playBgm("explore", { isNight: state.timeOfDay === "night" });
+  refreshHud();
+}
+
+function tryMove(dx, dy) {
+  const map = state.mapLoader.currentMap;
+  if (!map) return;
+  const nx = state.player.x + dx;
+  const ny = state.player.y + dy;
+  if (nx < 0 || ny < 0 || nx >= map.cols || ny >= map.rows) return;
+  if (map.grid[ny][nx] === 1) return;
+
+  state.player.x = nx;
+  state.player.y = ny;
+  state.player.moveCooldown = 0.14;
+  state.player.stepsSinceEncounter += 1;
+
+  const npc = map.npcs?.find((n) => n.x === nx && n.y === ny);
+  if (npc) {
+    if (npc.type === "cutscene") return playCutscene(npc.actFile);
+    if (npc.type === "boss") {
+      const boss = state.mapLoader.getBoss(npc.bossId, map);
+      return startBattle([{ ...boss }], true);
+    }
+  }
+
+  if (state.player.stepsSinceEncounter >= 5 && Math.random() < 0.24) {
+    startBattle(state.mapLoader.rollEncounter(map, state.timeOfDay), false);
+  }
+}
+
+function interactHere() {
+  const map = state.mapLoader.currentMap;
+  const npc = map.npcs?.find((n) => Math.abs(n.x - state.player.x) + Math.abs(n.y - state.player.y) <= 1);
+  if (!npc) return ui.toast("ไม่มีวัตถุหรือ NPC ในระยะใกล้");
+  if (npc.type === "cutscene") playCutscene(npc.actFile);
+  else if (npc.type === "boss") startBattle([{ ...state.mapLoader.getBoss(npc.bossId, map) }], true);
+}
+
+function openInventoryModal() {
+  const wrap = document.createElement("div");
+  wrap.style.display = "flex";
+  wrap.style.flexDirection = "column";
+  wrap.style.gap = "8px";
+  for (const it of state.items) {
+    const row = document.createElement("div");
+    row.className = "list-item";
+    row.innerHTML = `<div><strong>${it.name}</strong> <span class="badge">${it.type}</span><div class="desc">${it.desc}</div></div><div style="display:flex;align-items:center;gap:8px"><span class="muted">x${it.qty}</span></div>`;
+    if (it.type === "consumable" && it.qty > 0) {
+      const btn = document.createElement("button");
+      btn.className = "small";
+      btn.textContent = "ใช้";
+      btn.onclick = () => {
+        it.qty -= 1;
+        for (const p of getActiveParty()) {
+          if (it.effect === "heal_hp" || it.effect === "heal_party") p.hp = Math.min(p.maxHp, p.hp + it.value);
+          else if (it.effect === "heal_mp") p.mp = Math.min(p.maxMp, p.mp + it.value);
+        }
+        ui.toast(`ใช้ ${it.name} แล้ว`);
+        openInventoryModal();
+      };
+      row.lastElementChild.appendChild(btn);
+    }
+    wrap.appendChild(row);
+  }
+  ui.openModal("คลังไอเทม & อุปกรณ์", wrap);
+}
+
+function openPartyModal() {
+  const wrap = document.createElement("div");
+  wrap.style.display = "flex";
+  wrap.style.flexDirection = "column";
+  wrap.style.gap = "8px";
+  for (const p of state.partyRoster) {
+    const active = state.activePartyIds.includes(p.id);
+    const isDragon = p.position === "back_dragon";
+    const row = document.createElement("div");
+    row.className = "list-item";
+    row.innerHTML = `
+      <div>
+        <strong>${p.name}</strong>
+        <span class="badge ${isDragon ? "dragon" : ""}">${isDragon ? "Backline Guardian" : "Frontline"}</span>
+        <span class="badge">${p.tier}</span>
+        <div class="desc">${p.role} • Lv.${p.level} • HP ${p.hp}/${p.maxHp} • MP ${p.mp}/${p.maxMp}</div>
+      </div>`;
+    const btn = document.createElement("button");
+    btn.className = active ? "small btn-primary" : "small";
+    if (!p.unlocked) {
+      btn.textContent = p.id === "infernus" ? "ปลดล็อกใน Act 4" : "ยังไม่ปลดล็อก";
+      btn.disabled = true;
+    } else if (p.lockedBackline) {
+      btn.textContent = active ? "ประจำแนวหลัง" : "นำเข้าแนวหลัง";
+      btn.disabled = false;
+    } else {
+      btn.textContent = active ? "อยู่ในทีม" : "นำเข้าทีม";
+      btn.disabled = false;
+    }
+    btn.onclick = () => {
+      if (active) {
+        if (state.activePartyIds.length <= 2) return ui.toast("ต้องมีสมาชิกแนวหน้าอย่างน้อย 1 คน");
+        state.activePartyIds = state.activePartyIds.filter((id) => id !== p.id);
+      } else {
+        if (state.activePartyIds.length >= 4) return ui.toast("จัดทีมได้สูงสุด 4 คน (หน้า 3 / หลัง 1)");
+        state.activePartyIds.push(p.id);
+      }
+      openPartyModal();
+    };
+    row.appendChild(btn);
+    wrap.appendChild(row);
+  }
+  ui.openModal("จัดทัพปาร์ตี้ (หน้า 3 / หลัง 1 — Infernus Backline Guardian)", wrap);
+}
+
+function openQuestsModal() {
+  const wrap = document.createElement("div");
+  wrap.style.display = "flex";
+  wrap.style.flexDirection = "column";
+  wrap.style.gap = "10px";
+
+  const addSectionTitle = (text) => {
+    const h = document.createElement("div");
+    h.style.cssText = "font-size:12px;font-weight:700;color:var(--gold-bright);letter-spacing:0.06em;margin-top:4px;";
+    h.textContent = text;
+    wrap.appendChild(h);
+  };
+
+  const addBossChallenge = (parent, bossId, label = "ท้าสู้บอส") => {
+    if (!bossId) return;
+    const boss = state.mapLoader.getBoss(bossId);
+    if (!boss || boss.id !== bossId) return;
+    const btn = document.createElement("button");
+    btn.className = "small btn-accent";
+    btn.textContent = label;
+    btn.onclick = () => {
+      ui.closeModal();
+      startBattle([{ ...boss }], true);
+    };
+    parent.appendChild(btn);
+  };
+
+  if (Array.isArray(state.quests)) {
+    for (const q of state.quests) {
+      const row = document.createElement("div");
+      row.className = "list-item";
+      row.innerHTML = `<div><strong>${q.title}</strong> <span class="badge">${q.type}</span><div class="desc">${q.desc}</div></div><div style="text-align:right"><div class="badge">${q.status}</div><div class="muted" style="margin-top:4px">${q.rewardGold}G</div></div>`;
+      wrap.appendChild(row);
+    }
+  } else {
+    // 1. Main Quests
+    addSectionTitle("เควสหลัก (4 องก์)");
+    for (const q of state.quests.main_quests || []) {
+      const row = document.createElement("div");
+      row.className = "list-item";
+      const obj = (q.objectives || []).map((o) => `• ${o}`).join("<br>");
+      row.innerHTML = `
+        <div>
+          <strong>Act ${q.act}: ${q.title_th}</strong> <span class="badge">Lv.${q.level_req}+</span>
+          <div class="desc" style="line-height:1.5;margin-top:4px">${obj}</div>
+        </div>
+        <div style="text-align:right;white-space:nowrap">
+          <div class="badge">${q.rewards?.gold ?? 0}G</div>
+          <div class="muted" style="margin-top:4px">+${q.rewards?.exp ?? 0} EXP</div>
+        </div>`;
+      wrap.appendChild(row);
+    }
+
+    // 2. Character Quests
+    addSectionTitle("เควสส่วนตัว (Character Quests)");
+    for (const q of state.quests.character_quests || []) {
+      const row = document.createElement("div");
+      row.className = "list-item";
+      row.innerHTML = `
+        <div>
+          <strong>${q.title_th}</strong> <span class="badge">${q.owner}</span>
+          <div class="desc">บอส: ${q.boss_id} • โซน: ${q.zone_id}</div>
+        </div>
+        <div class="quest-actions" style="display:flex;gap:6px;align-items:center"></div>`;
+      addBossChallenge(row.querySelector(".quest-actions"), q.boss_id);
+      wrap.appendChild(row);
+    }
+
+    // 3. Bounty Hunts
+    addSectionTitle("ล่าค่าหัว (Bounty Hunts)");
+    for (const b of state.quests.bounty_hunts || []) {
+      const row = document.createElement("div");
+      row.className = "list-item";
+      const nightTag = b.time_condition === "night_only" ? `<span class="badge dragon">☾ กลางคืน</span>` : "";
+      row.innerHTML = `
+        <div>
+          <strong>Rank ${b.rank}: ${b.boss_id}</strong> ${nightTag}
+          <div class="desc">รางวัล: ${b.reward_gold.toLocaleString()}G • โซน: ${b.zone_id}</div>
+        </div>
+        <div class="quest-actions" style="display:flex;gap:6px;align-items:center"></div>`;
+      addBossChallenge(row.querySelector(".quest-actions"), b.boss_id, "ออกล่า");
+      wrap.appendChild(row);
+    }
+
+    // 4. Post-Game
+    addSectionTitle("Post-Game");
+    for (const p of state.quests.post_game || []) {
+      const row = document.createElement("div");
+      row.className = "list-item";
+      row.innerHTML = `
+        <div>
+          <strong>${p.title_th}</strong> <span class="badge">post_game</span>
+          <div class="desc">บอส: ${p.boss_id} • กติกา: ${p.party_rule}</div>
+        </div>
+        <div class="quest-actions" style="display:flex;gap:6px;align-items:center"></div>`;
+      addBossChallenge(row.querySelector(".quest-actions"), p.boss_id, "ท้าทาย 100F");
+      wrap.appendChild(row);
+    }
+  }
+
+  ui.openModal("บันทึกเควส (4 องก์ / ส่วนตัว / ล่าค่าหัว / Post-Game)", wrap);
+}
+
+async function openZoneModal() {
+  const zones = await state.mapLoader.listZones();
+  const wrap = document.createElement("div");
+  wrap.style.display = "flex";
+  wrap.style.flexDirection = "column";
+  wrap.style.gap = "8px";
+  for (const z of zones) {
+    const row = document.createElement("div");
+    row.className = "list-item";
+    row.innerHTML = `<div><strong>${z.name}</strong> <span class="badge">${z.act}</span><div class="desc">ช่วงเลเวลแนะนำ: Lv.${z.levelRange[0]}–${z.levelRange[1]}</div></div>`;
+    const btn = document.createElement("button");
+    btn.className = z.zone_id === state.zone ? "small btn-primary" : "small";
+    btn.textContent = z.zone_id === state.zone ? "อยู่ที่นี่" : "เดินทาง";
+    btn.onclick = async () => {
+      state.zone = z.zone_id;
+      await state.mapLoader.loadZone(z.zone_id);
+      state.player.x = state.mapLoader.currentMap.spawn.x;
+      state.player.y = state.mapLoader.currentMap.spawn.y;
+      refreshHud();
+      ui.closeModal();
+      ui.toast(`เดินทางสู่ ${z.name}`);
+    };
+    row.appendChild(btn);
+    wrap.appendChild(row);
+  }
+  ui.openModal("แผนที่โลก — 6 โซนหลัก (ผูกกับกลางวัน/กลางคืน)", wrap);
+}
+
+function openEquipmentModal(selectedCharId = "hero") {
+  const member = state.partyRoster.find((p) => p.id === selectedCharId) || state.partyRoster[0];
+  applyEffectiveStats(member, state.items);
+
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex;flex-direction:column;gap:12px;";
+
+  // Character selector strip
+  const tabs = document.createElement("div");
+  tabs.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+  for (const p of state.partyRoster) {
+    const b = document.createElement("button");
+    b.className = p.id === member.id ? "small btn-primary" : "small";
+    b.textContent = (p.name === "Princess Elena" ? "Elena" : p.name.split(" ")[0]);
+    b.onclick = () => openEquipmentModal(p.id);
+    tabs.appendChild(b);
+  }
+  wrap.appendChild(tabs);
+
+  // Current effective stats summary
+  const resistList = Object.entries(member.element_resist || {})
+    .map(([el, val]) => `${el} -${Math.round(val * 100)}%`).join(", ") || "ไม่มี";
+  const summary = document.createElement("div");
+  summary.className = "list-item";
+  summary.innerHTML = `
+    <div>
+      <strong>${member.name_th || member.name}</strong> <span class="badge">Lv.${member.level}</span>
+      <div class="desc">HP ${member.hp}/${member.maxHp} • MP ${member.mp}/${member.maxMp} • ATK ${member.atk} • DEF ${member.def} • MAG ${member.mag} • SPD ${member.spd}</div>
+      <div class="desc">ต้านทานธาตุ: ${resistList} • โบนัส Rage: x${(member.rage_gain_mult || 1).toFixed(2)}</div>
+    </div>
+  `;
+  wrap.appendChild(summary);
+
+  // Equipment slots
+  for (const slot of EQUIP_SLOTS) {
+    const currentId = member.equipped?.[slot.key] || null;
+    const currentItem = findItemById(state.items, currentId);
+    const box = document.createElement("div");
+    box.className = "list-item";
+    box.style.cssText = "flex-direction:column;align-items:stretch;gap:8px;";
+    const head = document.createElement("div");
+    head.style.cssText = "display:flex;justify-content:space-between;align-items:center;";
+    head.innerHTML = `<span><strong>${slot.label}:</strong> ${currentItem ? currentItem.name : '<span class="muted">ว่าง</span>'}</span>`;
+    if (currentItem) {
+      const unBtn = document.createElement("button");
+      unBtn.className = "small";
+      unBtn.textContent = "ถอด";
+      unBtn.onclick = () => {
+        equipItem(member, state.items, slot.key, null);
+        openEquipmentModal(member.id);
+      };
+      head.appendChild(unBtn);
+    }
+    box.appendChild(head);
+
+    const candidates = getEquippableItems(member, state.items, slot.key);
+    if (!candidates.length) {
+      const empty = document.createElement("div");
+      empty.className = "muted";
+      empty.textContent = slot.key === "weapon" ? "ไม่มีอาวุธที่ตรงเจ้าของในกระเป๋า" : "ไม่มีอุปกรณ์ในกระเป๋า";
+      box.appendChild(empty);
+    } else {
+      for (const it of candidates) {
+        const diff = previewEquipDiff(member, state.items, slot.key, it.id);
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;background:rgba(255,255,255,0.03);border-radius:6px;";
+        row.innerHTML = `<div><strong>${it.name}</strong> <span class="muted">(มี x${it.qty})</span><div class="desc">${formatDiffTag(diff)}</div></div>`;
+        const eqBtn = document.createElement("button");
+        eqBtn.className = currentId === it.id ? "small btn-primary" : "small";
+        eqBtn.textContent = currentId === it.id ? "ใส่อยู่" : "สวมใส่";
+        eqBtn.disabled = currentId === it.id;
+        eqBtn.onclick = () => {
+          const res = equipItem(member, state.items, slot.key, it.id);
+          if (!res.ok) return ui.toast(res.reason);
+          ui.toast(`สวมใส่ ${it.name} ให้ ${member.name_th || member.name}`);
+          openEquipmentModal(member.id);
+        };
+        row.appendChild(eqBtn);
+        box.appendChild(row);
+      }
+    }
+    wrap.appendChild(box);
+  }
+
+  ui.openModal("สวมใส่อุปกรณ์ (Equipment)", wrap);
+}
+
+function openShopModal(tab = "buy") {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex;flex-direction:column;gap:10px;";
+
+  const header = document.createElement("div");
+  header.style.cssText = "display:flex;justify-content:space-between;align-items:center;";
+  header.innerHTML = `
+    <div style="display:flex;gap:6px">
+      <button id="shop-tab-buy" class="small ${tab === "buy" ? "btn-primary" : ""}">ซื้อ</button>
+      <button id="shop-tab-sell" class="small ${tab === "sell" ? "btn-primary" : ""}">ขาย</button>
+    </div>
+    <div class="badge" style="color:var(--gold-bright);border-color:var(--gold)">Gold: ${state.gold.toLocaleString()}G</div>
+  `;
+  header.querySelector("#shop-tab-buy").onclick = () => openShopModal("buy");
+  header.querySelector("#shop-tab-sell").onclick = () => openShopModal("sell");
+  wrap.appendChild(header);
+
+  const shopItems = state.items.filter((it) => ["consumable", "weapon", "armor", "accessory"].includes(it.type));
+  for (const it of shopItems) {
+    const buyPrice = it.price > 0 ? it.price : (it.type === "weapon" ? 1500 : 500);
+    const sellPrice = Math.max(10, Math.round(buyPrice * 0.5));
+    const row = document.createElement("div");
+    row.className = "list-item";
+    row.innerHTML = `
+      <div>
+        <strong>${it.name}</strong> <span class="badge">${it.type}</span> <span class="muted">มี x${it.qty ?? 0}</span>
+        <div class="desc">${it.desc}</div>
+      </div>
+    `;
+    const btn = document.createElement("button");
+    if (tab === "buy") {
+      btn.className = "small btn-primary";
+      btn.textContent = `ซื้อ ${buyPrice.toLocaleString()}G`;
+      btn.onclick = () => {
+        if (state.gold < buyPrice) return ui.toast("Gold ไม่พอ!");
+        state.gold -= buyPrice;
+        it.qty = (it.qty || 0) + 1;
+        refreshHud();
+        ui.toast(`ซื้อ ${it.name} สำเร็จ (-${buyPrice.toLocaleString()}G)`);
+        openShopModal("buy");
+      };
+    } else {
+      btn.className = "small";
+      btn.textContent = `ขาย +${sellPrice.toLocaleString()}G`;
+      btn.disabled = (it.qty || 0) <= 0;
+      btn.onclick = () => {
+        if ((it.qty || 0) <= 0) return;
+        it.qty -= 1;
+        state.gold += sellPrice;
+        refreshHud();
+        ui.toast(`ขาย ${it.name} (+${sellPrice.toLocaleString()}G)`);
+        openShopModal("sell");
+      };
+    }
+    row.appendChild(btn);
+    wrap.appendChild(row);
+  }
+
+  ui.openModal("ร้านค้าประจำเมือง (Shop)", wrap);
+}
+
+function handleSaveGame() {
+  const res = saveGameState(state);
+  if (res.ok) {
+    audio.playSfx("save");
+    const btnContinue = document.getElementById("btn-continue");
+    if (btnContinue) btnContinue.classList.remove("hidden");
+    ui.toast("บันทึกเกมเรียบร้อยแล้ว!");
+  } else {
+    ui.toast(`บันทึกไม่สำเร็จ: ${res.reason}`);
+  }
+}
+
+async function handleContinueGame() {
+  const saved = loadGameState();
+  if (!saved) return ui.toast("ไม่พบข้อมูลเซฟ");
+
+  state.gold = saved.gold ?? state.gold;
+  state.level = saved.level ?? state.level;
+  state.exp = saved.exp ?? state.exp;
+  state.timeOfDay = saved.time_of_day || "day";
+  state.zone = Number(saved.zone_id) || 1;
+  if (Array.isArray(saved.activePartyIds) && saved.activePartyIds.length) {
+    state.activePartyIds = saved.activePartyIds;
+  }
+  state.unlockedModes = new Set(saved.unlockedModes || []);
+  if (saved.quests) state.quests = saved.quests;
+
+  // Restore inventory
+  for (const si of saved.inventory || []) {
+    const item = state.items.find((x) => x.id === si.id);
+    if (item) {
+      item.qty = si.qty;
+      item.owned = Boolean(si.owned);
+    }
+  }
+  // Restore party
+  for (const sp of saved.party || []) {
+    const m = state.partyRoster.find((x) => x.id === sp.id);
+    if (!m) continue;
+    m.level = sp.level ?? m.level;
+    m.unlocked = sp.unlocked !== false;
+    m.equipped = { weapon: null, armor: null, accessory: null, ...(sp.equipped || {}) };
+    applyEffectiveStats(m, state.items);
+    m.hp = Math.min(m.maxHp, Math.max(1, sp.hp ?? m.maxHp));
+    m.mp = Math.min(m.maxMp, sp.mp ?? m.maxMp);
+    m.rage = sp.rage ?? 50;
+    m.lb = m.rage;
+    m.canUseLimitBreak = Boolean(sp.canUseLimitBreak);
+  }
+
+  await state.mapLoader.loadZone(state.zone);
+  const spawn = state.mapLoader.currentMap.spawn;
+  state.player.x = spawn.x;
+  state.player.y = spawn.y;
+  state.mode = "EXPLORE";
+  ui.setMode("EXPLORE");
+  audio.playBgm("explore", { isNight: state.timeOfDay === "night" });
+  refreshHud();
+  ui.toast(`โหลดเซฟสำเร็จ! (Zone ${state.zone} • Lv.${state.level})`);
+}
+
+function bindEvents() {
+  // Auto-unlock Web Audio API on first user gesture + Mute button
+  const btnAudio = document.getElementById("btn-audio-toggle");
+  const syncAudioIcon = () => {
+    if (btnAudio) btnAudio.textContent = audio.isMuted() ? "🔇" : "🔊";
+  };
+  syncAudioIcon();
+  if (btnAudio) {
+    btnAudio.onclick = (e) => {
+      e.stopPropagation();
+      audio.toggleMute();
+      syncAudioIcon();
+      ui.toast(audio.isMuted() ? "🔇 ปิดเสียงแล้ว" : "🔊 เปิดเสียง 16-bit แล้ว");
+    };
+  }
+  const unlockOnce = () => {
+    audio.unlock();
+    if (state.mode === "TITLE") audio.playBgm("title");
+    else if (state.mode === "EXPLORE") audio.playBgm("explore", { isNight: state.timeOfDay === "night" });
+  };
+  window.addEventListener("pointerdown", unlockOnce, { once: true });
+  window.addEventListener("keydown", unlockOnce, { once: true });
+
+  document.getElementById("btn-start").onclick = () => {
+    audio.playSfx("menu_confirm");
+    playCutscene("cutscenes/act1_escape.json", () => {
+      audio.playBgm("explore", { isNight: state.timeOfDay === "night" });
+      ui.toast("ใช้ WASD เดินสำรวจ, กด T สลับกลางวัน/กลางคืน หรือกด ปะทะ!");
+    });
+  };
+  const btnContinue = document.getElementById("btn-continue");
+  if (btnContinue) btnContinue.onclick = handleContinueGame;
+  document.getElementById("btn-skip-intro").onclick = () => {
+    audio.playSfx("menu_confirm");
+    state.mode = "EXPLORE";
+    ui.setMode("EXPLORE");
+    audio.playBgm("explore", { isNight: state.timeOfDay === "night" });
+  };
+  document.getElementById("btn-dialog-next").onclick = () => {
+    state.cutscene.idx += 1;
+    showCurrentLine();
+  };
+  document.getElementById("btn-dialog-skip").onclick = finishCutscene;
+
+  document.getElementById("btn-time-toggle").onclick = toggleTimeOfDay;
+  document.getElementById("btn-menu").onclick = openInventoryModal;
+  const btnEquip = document.getElementById("btn-equip");
+  if (btnEquip) btnEquip.onclick = () => openEquipmentModal();
+  const btnShop = document.getElementById("btn-shop");
+  if (btnShop) btnShop.onclick = () => openShopModal("buy");
+  const btnSave = document.getElementById("btn-save");
+  if (btnSave) btnSave.onclick = handleSaveGame;
+  document.getElementById("btn-party").onclick = openPartyModal;
+  document.getElementById("btn-quests").onclick = openQuestsModal;
+  document.getElementById("btn-zone-switch").onclick = openZoneModal;
+  document.getElementById("btn-force-battle").onclick = () => {
+    startBattle(state.mapLoader.rollEncounter(state.mapLoader.currentMap, state.timeOfDay), false);
+  };
+  document.getElementById("btn-modal-close").onclick = () => ui.closeModal();
+
+  // Click enemy on Battle Canvas to select target
+  canvas.addEventListener("click", (ev) => {
+    if (state.mode !== "BATTLE" || !state.battle) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = ((ev.clientX - rect.left) / rect.width) * canvas.width;
+    const my = ((ev.clientY - rect.top) / rect.height) * canvas.height;
+    for (const e of state.battle.getLivingEnemies()) {
+      const c = state.battle.getUnitCoords(e);
+      const r = e.category === "boss" ? 58 : 40;
+      if (Math.abs(mx - c.x) <= r && Math.abs(my - c.y) <= r) {
+        state.battle.selectEnemy(e.uid);
+        ui.setBanner(`เล็งเป้า: ${e.name.split(" (")[0]}`);
+        break;
+      }
+    }
+  });
+
+  document.querySelectorAll("[data-cmd]").forEach((btn) => {
+    btn.onclick = () => {
+      const cmd = btn.getAttribute("data-cmd");
+      const actor = state.battle.activeActor;
+      if (!actor) return;
+
+      if (cmd === "attack" || cmd === "defend" || cmd === "flee") {
+        ui.hideSubPanel();
+        state.battle.performAction(cmd);
+      } else if (cmd === "skill") {
+        const list = state.battle.getAvailableSkills(actor).map((s) => ({ label: s.name, meta: `${s.mp} MP`, value: s }));
+        ui.showSubPanel(list, (s) => state.battle.performAction("skill", s));
+      } else if (cmd === "tech") {
+        const list = state.battle.getAvailableTechs(actor).map((s) => ({ label: s.name, meta: `${s.mp} MP`, value: s }));
+        ui.showSubPanel(list, (s) => state.battle.performAction("tech", s));
+      } else if (cmd === "item") {
+        const list = state.items.filter((i) => i.type === "consumable" && i.qty > 0).map((i) => ({ label: i.name, meta: `x${i.qty}`, value: i }));
+        ui.showSubPanel(list, (i) => state.battle.performAction("item", i));
+      }
+    };
+  });
+
+  window.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    state.keys.add(k);
+    if (state.mode === "CUTSCENE" && (k === " " || k === "enter")) {
+      state.cutscene.idx += 1;
+      showCurrentLine();
+      return;
+    }
+    if (state.mode === "EXPLORE") {
+      if (k === " " || k === "e") interactHere();
+      else if (k === "t") toggleTimeOfDay();
+      else if (k === "b") startBattle(state.mapLoader.rollEncounter(state.mapLoader.currentMap, state.timeOfDay), false);
+      else if (k === "i") openInventoryModal();
+      else if (k === "u") openEquipmentModal();
+      else if (k === "s") openShopModal("buy");
+      else if (k === "p") openPartyModal();
+      else if (k === "q") openQuestsModal();
+      else if (k === "m") openZoneModal();
+      else if (k === "escape") ui.closeModal();
+    }
+  });
+  window.addEventListener("keyup", (e) => state.keys.delete(e.key.toLowerCase()));
+}
+
+function update(dt) {
+  state.time += dt;
+  if (state.mode === "EXPLORE") {
+    state.player.moveCooldown = Math.max(0, state.player.moveCooldown - dt);
+    if (state.player.moveCooldown <= 0) {
+      if (state.keys.has("arrowup") || state.keys.has("w")) tryMove(0, -1);
+      else if (state.keys.has("arrowdown") || state.keys.has("s")) tryMove(0, 1);
+      else if (state.keys.has("arrowleft") || state.keys.has("a")) tryMove(-1, 0);
+      else if (state.keys.has("arrowright") || state.keys.has("d")) tryMove(1, 0);
+    }
+  } else if (state.mode === "BATTLE") {
+    state.battle.update(dt);
+    ui.renderBattle(state.battle);
+  }
+}
+
+function renderExplore() {
+  const map = state.mapLoader.currentMap;
+  if (!map) return;
+  const tw = canvas.width / map.cols;
+  const th = canvas.height / map.rows;
+
+  for (let r = 0; r < map.rows; r++) {
+    for (let c = 0; c < map.cols; c++) {
+      const tile = map.grid[r][c];
+      const x = c * tw;
+      const y = r * th;
+      if (tile === 1) {
+        ctx.fillStyle = map.palette.wall;
+        ctx.fillRect(x, y, tw, th);
+        ctx.strokeStyle = "rgba(0,0,0,0.5)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1, tw - 2, th - 2);
+      } else {
+        ctx.fillStyle = (r + c) % 2 === 0 ? map.palette.floor : map.palette.accent;
+        ctx.fillRect(x, y, tw, th);
+      }
+      if (tile === 2) {
+        ctx.fillStyle = "rgba(245, 185, 66, 0.28)";
+        ctx.beginPath();
+        ctx.arc(x + tw / 2, y + th / 2, tw * (0.36 + Math.sin(state.time * 4) * 0.04), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#f5b942";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("ฉาก", x + tw / 2, y + th / 2 + 4);
+      } else if (tile === 3) {
+        ctx.fillStyle = "rgba(232, 93, 104, 0.3)";
+        ctx.beginPath();
+        ctx.arc(x + tw / 2, y + th / 2, tw * (0.4 + Math.sin(state.time * 5) * 0.04), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ff8fa3";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("BOSS", x + tw / 2, y + th / 2 + 4);
+      }
+    }
+  }
+
+  // Day/Night ambient tint
+  if (state.timeOfDay === "night") {
+    ctx.fillStyle = "rgba(10, 18, 42, 0.42)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  // Player (Chrono-style thick clean outline)
+  const px = state.player.x * tw + tw / 2;
+  const py = state.player.y * th + th / 2;
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.beginPath();
+  ctx.ellipse(px, py + 15, 16, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#d4af6a";
+  ctx.beginPath();
+  ctx.arc(px, py, 16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#111";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = "#111";
+  ctx.font = "bold 12px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Hero", px, py + 4);
+}
+
+function renderBattle() {
+  const map = state.mapLoader.currentMap;
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, state.timeOfDay === "night" ? "#0b1024" : (map?.palette.accent || "#111722"));
+  grad.addColorStop(0.55, map?.palette.wall || "#232a3a");
+  grad.addColorStop(1, "#0d1118");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Backline Dragon Guardian wings aura (only shown once Infernus joins in Act 4)
+  if (state.battle.party.some((p) => p.position === "back_dragon")) {
+    const shieldActive = state.battle.wingShieldTurns > 0;
+    ctx.fillStyle = shieldActive ? "rgba(249, 115, 22, 0.16)" : "rgba(249, 115, 22, 0.06)";
+    ctx.fillRect(58, 130, 175, 360);
+    ctx.strokeStyle = shieldActive ? "rgba(251, 146, 60, 0.85)" : "rgba(249, 115, 22, 0.28)";
+    ctx.lineWidth = shieldActive ? 3 : 1.5;
+    ctx.setLineDash([6, 6]);
+    ctx.strokeRect(58, 130, 175, 360);
+    ctx.setLineDash([]);
+    ctx.fillStyle = shieldActive ? "#fed7aa" : "rgba(254, 215, 170, 0.72)";
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(shieldActive ? "เกราะปีกเพลิง ACTIVE!" : "Backline Guardian", 145, 152);
+  }
+
+  // Party units (crisp pixel-art sprites with imageSmoothingEnabled = false)
+  for (const p of state.battle.party) {
+    const c = state.battle.getUnitCoords(p);
+    const active = p === state.battle.activeActor;
+    const isDragon = p.position === "back_dragon";
+    const useLate = state.level >= 25 || (p.id === "infernus" && state.level >= 15);
+    const spritePath = getUnitSpritePath(p, useLate);
+    const spriteImg = loadSprite(spritePath);
+    ctx.save();
+    ctx.globalAlpha = p.hp > 0 ? 1 : 0.3;
+
+    if (active) {
+      ctx.fillStyle = "rgba(242, 213, 148, 0.25)";
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, isDragon ? 62 : 44 + Math.sin(state.time * 7) * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (spriteImg && spriteImg.complete && spriteImg.naturalWidth > 0) {
+      const targetH = isDragon ? 156 : 92;
+      const scale = targetH / spriteImg.naturalHeight;
+      const dw = Math.round(spriteImg.naturalWidth * scale);
+      const dh = Math.round(spriteImg.naturalHeight * scale);
+      const bob = p.hp > 0 ? Math.sin(state.time * (isDragon ? 2.6 : 4) + c.y) * 2.5 : 0;
+
+      // Ground shadow
+      ctx.fillStyle = "rgba(0,0,0,0.4)";
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y + dh / 2 - 4, dw * 0.38, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(spriteImg, Math.round(c.x - dw / 2), Math.round(c.y - dh / 2 + bob), dw, dh);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 3;
+      const label = p.name === "Princess Elena" ? "Elena" : p.name.split(" ")[0];
+      ctx.strokeText(label, c.x, c.y + dh / 2 + 16);
+      ctx.fillText(label, c.x, c.y + dh / 2 + 16);
+    } else {
+      if (isDragon) {
+        const wingSpan = 56 + Math.sin(state.time * 3.5) * 4;
+        ctx.fillStyle = "rgba(234, 88, 12, 0.65)";
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y);
+        ctx.lineTo(c.x - wingSpan, c.y - 46);
+        ctx.lineTo(c.x - wingSpan + 14, c.y + 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y);
+        ctx.lineTo(c.x + wingSpan, c.y - 46);
+        ctx.lineTo(c.x + wingSpan - 14, c.y + 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.fillStyle = p.color || "#d4af6a";
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, isDragon ? 36 : 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = active ? "#f2d594" : "#111";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText(p.name === "Princess Elena" ? "Elena" : p.name.split(" ")[0], c.x, c.y + (isDragon ? 54 : 44));
+    }
+    ctx.restore();
+  }
+
+  // Enemies with enemy_tier badge and crisp pixel-art sprites
+  for (const e of state.battle.enemies) {
+    if (e.hp <= 0) continue;
+    const c = state.battle.getUnitCoords(e);
+    const isBoss = e.category === "boss" || ["midboss", "quest_boss", "bounty_boss", "storyboss", "superboss"].includes(e.enemy_tier);
+    const r = isBoss ? 52 : 34;
+    const spriteImg = loadSprite(getUnitSpritePath(e));
+
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y + r + 8, r * 0.88, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (e.chargingUltimate) {
+      ctx.save();
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r + 18 + Math.sin(state.time * 10) * 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (spriteImg && spriteImg.complete && spriteImg.naturalWidth > 0) {
+      const targetH = isBoss ? 142 : 84;
+      const scale = targetH / spriteImg.naturalHeight;
+      const dw = Math.round(spriteImg.naturalWidth * scale);
+      const dh = Math.round(spriteImg.naturalHeight * scale);
+      const bob = Math.sin(state.time * 3 + c.x) * 2;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(spriteImg, Math.round(c.x - dw / 2), Math.round(c.y - dh / 2 + bob), dw, dh);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = e.color || "#e85d68";
+      ctx.beginPath();
+      ctx.roundRect(c.x - r, c.y - r, r * 2, r * 2, 16);
+      ctx.fill();
+      ctx.strokeStyle = e.chargingUltimate ? "#fde047" : (e.enraged ? "#f97316" : "#111");
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
+    const bw = r * 2.2;
+    const pct = Math.max(0, e.hp / e.maxHp);
+    ctx.fillStyle = "rgba(0,0,0,0.65)";
+    ctx.fillRect(c.x - bw / 2, c.y - r - 18, bw, 8);
+    ctx.fillStyle = "#e85d68";
+    ctx.fillRect(c.x - bw / 2, c.y - r - 18, bw * pct, 8);
+
+    // Selected target reticle
+    if (state.battle.selectedEnemyUid === e.uid) {
+      const bob = Math.sin(state.time * 8) * 3;
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 3;
+      ctx.strokeText("▼ TARGET", c.x, c.y - r - 24 + bob);
+      ctx.fillText("▼ TARGET", c.x, c.y - r - 24 + bob);
+    }
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.strokeStyle = "#000";
+    ctx.lineWidth = 3;
+    const shortName = e.name.split(" (")[0];
+    ctx.strokeText(shortName, c.x, c.y + r + 24);
+    ctx.fillText(shortName, c.x, c.y + r + 24);
+    ctx.fillStyle = "#fcd34d";
+    ctx.font = "10px sans-serif";
+    ctx.fillText(`[${e.enemy_tier}]`, c.x, c.y + r + 38);
+  }
+
+  for (const fx of state.battle.animEffects) {
+    ctx.fillStyle = fx.color;
+    ctx.font = "bold 22px sans-serif";
+    ctx.textAlign = "center";
+    ctx.strokeStyle = "#000";
+    ctx.lineWidth = 3;
+    ctx.strokeText(fx.text, fx.x, fx.y);
+    ctx.fillText(fx.text, fx.x, fx.y);
+  }
+}
+
+function render() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (state.mode === "BATTLE") renderBattle();
+  else renderExplore();
+}
+
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - (state.lastTime || now)) / 1000);
+  state.lastTime = now;
+  if (state.mapLoader) {
+    try {
+      update(dt);
+      render();
+    } catch (err) {
+      console.error("Game loop error:", err);
+    }
+  }
+}
+
+init();

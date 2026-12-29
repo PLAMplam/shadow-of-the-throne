@@ -1,0 +1,27 @@
+{
+  "cutscene_id": "cutscene_act1_woods_arrival",
+  "zone_id": "zone1_castle_woods",
+  "bgm": "bgm_mist_woods",
+  "events": [
+    { "type": "fade_in", "duration_ms": 700 },
+    { "type": "camera_pan", "target": "woods_entrance", "duration_ms": 800 },
+    {
+      "type": "dialog",
+      "speaker": "elena",
+      "name_th": "เจ้าหญิงเอลีน่า",
+      "portrait": "assets/sprites/party/elena_early.png",
+      "text": "เราหนีพ้นจากท่อระบายน้ำแล้ว... แต่หมอกในป่านี้ดูไม่ปกติเลย"
+    },
+    {
+      "type": "dialog",
+      "speaker": "hero",
+      "name_th": "อัศวินตัวเอก",
+      "portrait": "assets/sprites/party/hero_early.png",
+      "text": "ระวังตัวด้วยครับองค์หญิง เมืองชายแดนอยู่เลยป่านี้ไปอีกไม่ไกล เราต้องรีบไปให้ถึงก่อนค่ำ"
+    },
+    {
+      "type": "open_zone",
+      "zone_id": "zone1_castle_woods"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "cutscene_id": "cutscene_act2_seth_joins",
+  "zone_id": "zone2_mines_ice",
+  "bgm": "bgm_oath_renewed",
+  "events": [
+    { "type": "fade_in", "duration_ms": 600 },
+    { "type": "camera_pan", "target": "crystal_bridge", "duration_ms": 800 },
+    {
+      "type": "dialog",
+      "speaker": "seth",
+      "name_th": "อัศวินหลวงเซธ",
+      "portrait": "assets/sprites/party/seth_early.png",
+      "text": "อึก... ดาบของนายไม่เหมือนเมื่อก่อนแล้ว... ขอบคุณที่เตือนสติข้า"
+    },
+    {
+      "type": "dialog",
+      "speaker": "hero",
+      "name_th": "อัศวินตัวเอก",
+      "portrait": "assets/sprites/party/hero_early.png",
+      "text": "ลุกขึ้นเถอะเซธ ราชสำนักต้องการอัศวินที่แท้จริงอย่างนาย ไปทวงคืนบัลลังก์ด้วยกัน!"
+    },
+    {
+      "type": "dialog",
+      "speaker": "elena",
+      "name_th": "เจ้าหญิงเอลีน่า",
+      "portrait": "assets/sprites/party/elena_early.png",
+      "text": "เซธ... ยินดีต้อนรับกลับมาค่ะ"
+    },
+    { "type": "unlock_party", "character_id": "seth" },
+    { "type": "open_zone", "zone_id": "zone2_mines_ice" }
+  ]
+}

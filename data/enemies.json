@@ -1,0 +1,2502 @@
+{
+  "meta": {
+    "total_entities": 105,
+    "breakdown": {
+      "common_and_guards": 76,
+      "mid_and_quest_bounty_bosses": 14,
+      "story_bosses": 10,
+      "superbosses": 5
+    }
+  },
+  "common_monsters": [
+    {
+      "id": "sewer_rat",
+      "name": "Sewer Rat",
+      "name_th": "หนูท่อกลายพันธุ์",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 2,
+      "stats": {
+        "hp": 45,
+        "atk": 9,
+        "def": 4,
+        "mag": 3,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 12,
+      "gold": 8,
+      "sprite": "assets/sprites/enemies/sewer_rat.png"
+    },
+    {
+      "id": "moonshadow_wolf",
+      "name": "Moonshadow Wolf",
+      "name_th": "หมาป่าเงาจันทร์",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "night_only",
+      "level": 8,
+      "stats": {
+        "hp": 110,
+        "atk": 18,
+        "def": 8,
+        "mag": 6,
+        "spd": 15
+      },
+      "weakness": [
+        "light",
+        "fire"
+      ],
+      "exp": 32,
+      "gold": 22,
+      "sprite": "assets/sprites/enemies/moonshadow_wolf.png"
+    },
+    {
+      "id": "mine_golem",
+      "name": "Mine Golem",
+      "name_th": "โกเลมหินเหมือง",
+      "zone_id": "zone2_mines_ice",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 16,
+      "stats": {
+        "hp": 320,
+        "atk": 32,
+        "def": 28,
+        "mag": 5,
+        "spd": 6
+      },
+      "weakness": [
+        "lightning",
+        "hammer"
+      ],
+      "exp": 75,
+      "gold": 55,
+      "sprite": "assets/sprites/enemies/mine_golem.png"
+    },
+    {
+      "id": "gale_wyvern",
+      "name": "Gale Wyvern",
+      "name_th": "ไวเวิร์นวายุ",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 28,
+      "stats": {
+        "hp": 680,
+        "atk": 54,
+        "def": 32,
+        "mag": 42,
+        "spd": 20
+      },
+      "weakness": [
+        "ice",
+        "arrow"
+      ],
+      "exp": 165,
+      "gold": 120,
+      "sprite": "assets/sprites/enemies/gale_wyvern.png"
+    },
+    {
+      "id": "cursed_siren",
+      "name": "Cursed Siren",
+      "name_th": "ไซเรนเงือกต้องสาป",
+      "zone_id": "zone4_sea_ruins",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 44,
+      "stats": {
+        "hp": 1450,
+        "atk": 62,
+        "def": 55,
+        "mag": 88,
+        "spd": 24
+      },
+      "weakness": [
+        "lightning",
+        "physical"
+      ],
+      "exp": 340,
+      "gold": 250,
+      "sprite": "assets/sprites/enemies/cursed_siren.png"
+    },
+    {
+      "id": "flame_demon",
+      "name": "Flame Demon",
+      "name_th": "อสูรเพลิง",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 64,
+      "stats": {
+        "hp": 3200,
+        "atk": 115,
+        "def": 82,
+        "mag": 110,
+        "spd": 22
+      },
+      "weakness": [
+        "ice"
+      ],
+      "absorb": [
+        "fire"
+      ],
+      "exp": 680,
+      "gold": 490,
+      "sprite": "assets/sprites/enemies/flame_demon.png"
+    },
+    {
+      "id": "king_behemoth",
+      "name": "King Behemoth",
+      "name_th": "เบฮีมอธราชา",
+      "zone_id": "zone6_spire_100f",
+      "enemy_tier": "elite",
+      "time_condition": "any",
+      "level": 88,
+      "stats": {
+        "hp": 9500,
+        "atk": 195,
+        "def": 140,
+        "mag": 160,
+        "spd": 28
+      },
+      "weakness": [
+        "light"
+      ],
+      "exp": 2200,
+      "gold": 1500,
+      "sprite": "assets/sprites/enemies/king_behemoth.png"
+    },
+    {
+      "id": "royal_foot_soldier",
+      "name": "Royal Foot Soldier",
+      "name_th": "ทหารราบหลวง",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 4,
+      "stats": {
+        "hp": 188,
+        "atk": 14,
+        "def": 8,
+        "mag": 7,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 40,
+      "gold": 28,
+      "sprite": "assets/sprites/enemies/royal_foot_soldier.png"
+    },
+    {
+      "id": "castle_gate_guard",
+      "name": "Castle Gate Guard",
+      "name_th": "ทหารยามประตูวัง",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 5,
+      "stats": {
+        "hp": 230,
+        "atk": 16,
+        "def": 10,
+        "mag": 8,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 50,
+      "gold": 35,
+      "sprite": "assets/sprites/enemies/castle_gate_guard.png"
+    },
+    {
+      "id": "royal_crossbowman",
+      "name": "Royal Crossbowman",
+      "name_th": "พลหน้าไม้หลวง",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 6,
+      "stats": {
+        "hp": 272,
+        "atk": 18,
+        "def": 11,
+        "mag": 9,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 60,
+      "gold": 42,
+      "sprite": "assets/sprites/enemies/royal_crossbowman.png"
+    },
+    {
+      "id": "castle_patrol_infantry",
+      "name": "Castle Patrol Infantry",
+      "name_th": "ทหารราบเดินตรวจ",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 6,
+      "stats": {
+        "hp": 272,
+        "atk": 18,
+        "def": 11,
+        "mag": 9,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 60,
+      "gold": 42,
+      "sprite": "assets/sprites/enemies/castle_patrol_infantry.png"
+    },
+    {
+      "id": "heavy_castle_lancer",
+      "name": "Heavy Castle Lancer",
+      "name_th": "อัศวินทวนเกราะหนัก",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 10,
+      "stats": {
+        "hp": 440,
+        "atk": 26,
+        "def": 17,
+        "mag": 15,
+        "spd": 12
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 100,
+      "gold": 70,
+      "sprite": "assets/sprites/enemies/heavy_castle_lancer.png"
+    },
+    {
+      "id": "royal_palace_sentry",
+      "name": "Royal Palace Sentry",
+      "name_th": "องครักษ์หลวงท้องพระโรง",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 26,
+      "stats": {
+        "hp": 1112,
+        "atk": 58,
+        "def": 39,
+        "mag": 35,
+        "spd": 16
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 260,
+      "gold": 182,
+      "sprite": "assets/sprites/enemies/royal_palace_sentry.png"
+    },
+    {
+      "id": "castle_mage_guard",
+      "name": "Castle Mage-Guard",
+      "name_th": "จอมเวทพิทักษ์วัง",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 27,
+      "stats": {
+        "hp": 1154,
+        "atk": 60,
+        "def": 40,
+        "mag": 37,
+        "spd": 16
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 270,
+      "gold": 189,
+      "sprite": "assets/sprites/enemies/castle_mage_guard.png"
+    },
+    {
+      "id": "malcor_black_guard",
+      "name": "Malcor's Black Guard",
+      "name_th": "องครักษ์ทมิฬของมาลคอร์",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 58,
+      "stats": {
+        "hp": 2456,
+        "atk": 122,
+        "def": 84,
+        "mag": 77,
+        "spd": 24
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 580,
+      "gold": 406,
+      "sprite": "assets/sprites/enemies/malcor_black_guard.png"
+    },
+    {
+      "id": "royal_cavalry_captain",
+      "name": "Royal Cavalry Captain",
+      "name_th": "ผู้กองอัศวินม้า",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 30,
+      "stats": {
+        "hp": 1280,
+        "atk": 66,
+        "def": 45,
+        "mag": 41,
+        "spd": 17
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 300,
+      "gold": 210,
+      "sprite": "assets/sprites/enemies/royal_cavalry_captain.png"
+    },
+    {
+      "id": "goblin_scout",
+      "name": "Goblin Scout",
+      "name_th": "ก็อบลินสอดแนม",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 3,
+      "stats": {
+        "hp": 146,
+        "atk": 12,
+        "def": 7,
+        "mag": 5,
+        "spd": 10
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 30,
+      "gold": 21,
+      "sprite": "assets/sprites/enemies/goblin_scout.png"
+    },
+    {
+      "id": "cavern_bat_rat",
+      "name": "Cavern Bat-Rat",
+      "name_th": "ค้างคาวหนูถ้ำ",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 4,
+      "stats": {
+        "hp": 188,
+        "atk": 14,
+        "def": 8,
+        "mag": 7,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 40,
+      "gold": 28,
+      "sprite": "assets/sprites/enemies/cavern_bat_rat.png"
+    },
+    {
+      "id": "poisonous_mushroom",
+      "name": "Poisonous Mushroom",
+      "name_th": "เห็ดพิษ",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 6,
+      "stats": {
+        "hp": 272,
+        "atk": 18,
+        "def": 11,
+        "mag": 9,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 60,
+      "gold": 42,
+      "sprite": "assets/sprites/enemies/poisonous_mushroom.png"
+    },
+    {
+      "id": "mine_slime",
+      "name": "Mine Slime",
+      "name_th": "สไลม์เหมือง",
+      "zone_id": "zone2_mines_ice",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 13,
+      "stats": {
+        "hp": 566,
+        "atk": 32,
+        "def": 21,
+        "mag": 18,
+        "spd": 13
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 130,
+      "gold": 91,
+      "sprite": "assets/sprites/enemies/mine_slime.png"
+    },
+    {
+      "id": "dark_guard_patrol",
+      "name": "Dark Guard Patrol",
+      "name_th": "สายตรวจเกราะทมิฬ",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 56,
+      "stats": {
+        "hp": 2372,
+        "atk": 118,
+        "def": 81,
+        "mag": 74,
+        "spd": 24
+      },
+      "weakness": [
+        "light"
+      ],
+      "exp": 560,
+      "gold": 392,
+      "sprite": "assets/sprites/enemies/dark_guard_patrol.png"
+    },
+    {
+      "id": "gargoyle_pup",
+      "name": "Gargoyle Pup",
+      "name_th": "ลูกการ์กอยล์",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 24,
+      "stats": {
+        "hp": 1028,
+        "atk": 54,
+        "def": 36,
+        "mag": 33,
+        "spd": 16
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 240,
+      "gold": 168,
+      "sprite": "assets/sprites/enemies/gargoyle_pup.png"
+    },
+    {
+      "id": "ashen_skeleton",
+      "name": "Ashen Skeleton",
+      "name_th": "โครงกระดูกเถ้าถ่าน",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 54,
+      "stats": {
+        "hp": 2288,
+        "atk": 114,
+        "def": 78,
+        "mag": 72,
+        "spd": 23
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 540,
+      "gold": 378,
+      "sprite": "assets/sprites/enemies/ashen_skeleton.png"
+    },
+    {
+      "id": "dark_cultist",
+      "name": "Dark Cultist",
+      "name_th": "สาวกลัทธิมืด",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 55,
+      "stats": {
+        "hp": 2330,
+        "atk": 116,
+        "def": 80,
+        "mag": 73,
+        "spd": 23
+      },
+      "weakness": [
+        "light"
+      ],
+      "exp": 550,
+      "gold": 385,
+      "sprite": "assets/sprites/enemies/dark_cultist.png"
+    },
+    {
+      "id": "lava_hound",
+      "name": "Lava Hound",
+      "name_th": "หมาป่าลาวา",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 57,
+      "stats": {
+        "hp": 2414,
+        "atk": 120,
+        "def": 82,
+        "mag": 76,
+        "spd": 24
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 570,
+      "gold": 399,
+      "sprite": "assets/sprites/enemies/lava_hound.png"
+    },
+    {
+      "id": "goblin_spearman",
+      "name": "Goblin Spearman",
+      "name_th": "ก็อบลินพลหอก",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 5,
+      "stats": {
+        "hp": 230,
+        "atk": 16,
+        "def": 10,
+        "mag": 8,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 50,
+      "gold": 35,
+      "sprite": "assets/sprites/enemies/goblin_spearman.png"
+    },
+    {
+      "id": "armored_beetle",
+      "name": "Armored Beetle",
+      "name_th": "ด้วงเกราะเหล็ก",
+      "zone_id": "zone2_mines_ice",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 14,
+      "stats": {
+        "hp": 608,
+        "atk": 34,
+        "def": 22,
+        "mag": 20,
+        "spd": 13
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 140,
+      "gold": 98,
+      "sprite": "assets/sprites/enemies/armored_beetle.png"
+    },
+    {
+      "id": "mist_woods_spider",
+      "name": "Mist Woods Spider",
+      "name_th": "แมงมุมป่าหมอก",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 7,
+      "stats": {
+        "hp": 314,
+        "atk": 20,
+        "def": 12,
+        "mag": 11,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 70,
+      "gold": 49,
+      "sprite": "assets/sprites/enemies/mist_woods_spider.png"
+    },
+    {
+      "id": "skeleton_archer",
+      "name": "Skeleton Archer",
+      "name_th": "โครงกระดูกพลธนู",
+      "zone_id": "zone4_sea_ruins",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 38,
+      "stats": {
+        "hp": 1616,
+        "atk": 82,
+        "def": 56,
+        "mag": 51,
+        "spd": 19
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 380,
+      "gold": 266,
+      "sprite": "assets/sprites/enemies/skeleton_archer.png"
+    },
+    {
+      "id": "flying_imp",
+      "name": "Flying Imp",
+      "name_th": "อิมป์บิน",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 23,
+      "stats": {
+        "hp": 986,
+        "atk": 52,
+        "def": 35,
+        "mag": 31,
+        "spd": 15
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 230,
+      "gold": 161,
+      "sprite": "assets/sprites/enemies/flying_imp.png"
+    },
+    {
+      "id": "bandit_archer",
+      "name": "Bandit Archer",
+      "name_th": "โจรพลธนู",
+      "zone_id": "zone2_mines_ice",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 15,
+      "stats": {
+        "hp": 650,
+        "atk": 36,
+        "def": 24,
+        "mag": 21,
+        "spd": 13
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 150,
+      "gold": 105,
+      "sprite": "assets/sprites/enemies/bandit_archer.png"
+    },
+    {
+      "id": "mud_goo",
+      "name": "Mud Goo",
+      "name_th": "เมือกโคลน",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 5,
+      "stats": {
+        "hp": 230,
+        "atk": 16,
+        "def": 10,
+        "mag": 8,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 50,
+      "gold": 35,
+      "sprite": "assets/sprites/enemies/mud_goo.png"
+    },
+    {
+      "id": "stray_wolfhound",
+      "name": "Stray Wolfhound",
+      "name_th": "หมาป่าจรจัด",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 6,
+      "stats": {
+        "hp": 272,
+        "atk": 18,
+        "def": 11,
+        "mag": 9,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 60,
+      "gold": 42,
+      "sprite": "assets/sprites/enemies/stray_wolfhound.png"
+    },
+    {
+      "id": "dark_cult_acolyte",
+      "name": "Dark Cult Acolyte",
+      "name_th": "ผู้ติดตามลัทธิมืด",
+      "zone_id": "zone4_sea_ruins",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 42,
+      "stats": {
+        "hp": 1784,
+        "atk": 90,
+        "def": 61,
+        "mag": 56,
+        "spd": 20
+      },
+      "weakness": [
+        "light"
+      ],
+      "exp": 420,
+      "gold": 294,
+      "sprite": "assets/sprites/enemies/dark_cult_acolyte.png"
+    },
+    {
+      "id": "lava_scorpion",
+      "name": "Lava Scorpion",
+      "name_th": "แมงป่องลาวา",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 59,
+      "stats": {
+        "hp": 2498,
+        "atk": 124,
+        "def": 85,
+        "mag": 78,
+        "spd": 24
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 590,
+      "gold": 413,
+      "sprite": "assets/sprites/enemies/lava_scorpion.png"
+    },
+    {
+      "id": "man_eater_vine",
+      "name": "Man-Eater Vine",
+      "name_th": "ต้นไม้กินคน",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 7,
+      "stats": {
+        "hp": 314,
+        "atk": 20,
+        "def": 12,
+        "mag": 11,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 70,
+      "gold": 49,
+      "sprite": "assets/sprites/enemies/man_eater_vine.png"
+    },
+    {
+      "id": "vampire_bat",
+      "name": "Vampire Bat",
+      "name_th": "ค้างคาวดูดเลือด",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 5,
+      "stats": {
+        "hp": 230,
+        "atk": 16,
+        "def": 10,
+        "mag": 8,
+        "spd": 11
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 50,
+      "gold": 35,
+      "sprite": "assets/sprites/enemies/vampire_bat.png"
+    },
+    {
+      "id": "black_mercenary",
+      "name": "Black Mercenary",
+      "name_th": "ทหารรับจ้างชุดดำ",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 8,
+      "stats": {
+        "hp": 356,
+        "atk": 22,
+        "def": 14,
+        "mag": 12,
+        "spd": 12
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 80,
+      "gold": 56,
+      "sprite": "assets/sprites/enemies/black_mercenary.png"
+    },
+    {
+      "id": "venom_viper",
+      "name": "Venom Viper",
+      "name_th": "งูพิษเกล็ดเขียว",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 9,
+      "stats": {
+        "hp": 398,
+        "atk": 24,
+        "def": 15,
+        "mag": 13,
+        "spd": 12
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 90,
+      "gold": 63,
+      "sprite": "assets/sprites/enemies/venom_viper.png"
+    },
+    {
+      "id": "lantern_wisp",
+      "name": "Lantern Wisp",
+      "name_th": "ผีโคมไฟ",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "night_only",
+      "level": 10,
+      "stats": {
+        "hp": 440,
+        "atk": 26,
+        "def": 17,
+        "mag": 15,
+        "spd": 12
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 100,
+      "gold": 70,
+      "sprite": "assets/sprites/enemies/lantern_wisp.png"
+    },
+    {
+      "id": "cursed_scarecrow",
+      "name": "Cursed Scarecrow",
+      "name_th": "หุ่นไล่กาต้องสาป",
+      "zone_id": "zone1_castle_woods",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 8,
+      "stats": {
+        "hp": 356,
+        "atk": 22,
+        "def": 14,
+        "mag": 12,
+        "spd": 12
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 80,
+      "gold": 56,
+      "sprite": "assets/sprites/enemies/cursed_scarecrow.png"
+    },
+    {
+      "id": "spectral_miner",
+      "name": "Spectral Miner",
+      "name_th": "คนงานเหมืองวิญญาณ",
+      "zone_id": "zone2_mines_ice",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 17,
+      "stats": {
+        "hp": 734,
+        "atk": 40,
+        "def": 26,
+        "mag": 24,
+        "spd": 14
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 170,
+      "gold": 119,
+      "sprite": "assets/sprites/enemies/spectral_miner.png"
+    },
+    {
+      "id": "iron_scorpion",
+      "name": "Iron Scorpion",
+      "name_th": "แมงป่องเหล็ก",
+      "zone_id": "zone2_mines_ice",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 16,
+      "stats": {
+        "hp": 692,
+        "atk": 38,
+        "def": 25,
+        "mag": 22,
+        "spd": 14
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 160,
+      "gold": 112,
+      "sprite": "assets/sprites/enemies/iron_scorpion.png"
+    },
+    {
+      "id": "snow_yeti",
+      "name": "Snow Yeti",
+      "name_th": "เยติหิมะ",
+      "zone_id": "zone2_mines_ice",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 19,
+      "stats": {
+        "hp": 818,
+        "atk": 44,
+        "def": 29,
+        "mag": 26,
+        "spd": 14
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 190,
+      "gold": 133,
+      "sprite": "assets/sprites/enemies/snow_yeti.png"
+    },
+    {
+      "id": "frost_hawk",
+      "name": "Frost Hawk",
+      "name_th": "เหยี่ยวน้ำแข็ง",
+      "zone_id": "zone2_mines_ice",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 18,
+      "stats": {
+        "hp": 776,
+        "atk": 42,
+        "def": 28,
+        "mag": 25,
+        "spd": 14
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 180,
+      "gold": 126,
+      "sprite": "assets/sprites/enemies/frost_hawk.png"
+    },
+    {
+      "id": "crystal_wraith",
+      "name": "Crystal Wraith",
+      "name_th": "วิญญาณผลึก",
+      "zone_id": "zone2_mines_ice",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 20,
+      "stats": {
+        "hp": 860,
+        "atk": 46,
+        "def": 31,
+        "mag": 28,
+        "spd": 15
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 200,
+      "gold": 140,
+      "sprite": "assets/sprites/enemies/crystal_wraith.png"
+    },
+    {
+      "id": "frost_wolf",
+      "name": "Frost Wolf",
+      "name_th": "หมาป่าหิมะ",
+      "zone_id": "zone2_mines_ice",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 17,
+      "stats": {
+        "hp": 734,
+        "atk": 40,
+        "def": 26,
+        "mag": 24,
+        "spd": 14
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 170,
+      "gold": 119,
+      "sprite": "assets/sprites/enemies/frost_wolf.png"
+    },
+    {
+      "id": "patrol_knight",
+      "name": "Patrol Knight",
+      "name_th": "อัศวินลาดตระเวน",
+      "zone_id": "zone2_mines_ice",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 19,
+      "stats": {
+        "hp": 818,
+        "atk": 44,
+        "def": 29,
+        "mag": 26,
+        "spd": 14
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 190,
+      "gold": 133,
+      "sprite": "assets/sprites/enemies/patrol_knight.png"
+    },
+    {
+      "id": "living_armor",
+      "name": "Living Armor",
+      "name_th": "อัศวินชุดเกราะลอย",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 27,
+      "stats": {
+        "hp": 1154,
+        "atk": 60,
+        "def": 40,
+        "mag": 37,
+        "spd": 16
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 270,
+      "gold": 189,
+      "sprite": "assets/sprites/enemies/living_armor.png"
+    },
+    {
+      "id": "ember_fledgling",
+      "name": "Ember Fledgling",
+      "name_th": "นกฟีนิกซ์น้อย",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 26,
+      "stats": {
+        "hp": 1112,
+        "atk": 58,
+        "def": 39,
+        "mag": 35,
+        "spd": 16
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 260,
+      "gold": 182,
+      "sprite": "assets/sprites/enemies/ember_fledgling.png"
+    },
+    {
+      "id": "storm_elemental",
+      "name": "Storm Elemental",
+      "name_th": "ภูตสายฟ้า",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 29,
+      "stats": {
+        "hp": 1238,
+        "atk": 64,
+        "def": 43,
+        "mag": 39,
+        "spd": 17
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 290,
+      "gold": 203,
+      "sprite": "assets/sprites/enemies/storm_elemental.png"
+    },
+    {
+      "id": "ancient_treant",
+      "name": "Ancient Treant",
+      "name_th": "ทรีแอนท์โบราณ",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 30,
+      "stats": {
+        "hp": 1280,
+        "atk": 66,
+        "def": 45,
+        "mag": 41,
+        "spd": 17
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 300,
+      "gold": 210,
+      "sprite": "assets/sprites/enemies/ancient_treant.png"
+    },
+    {
+      "id": "glacier_knight",
+      "name": "Glacier Knight",
+      "name_th": "อัศวินน้ำแข็ง",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 28,
+      "stats": {
+        "hp": 1196,
+        "atk": 62,
+        "def": 42,
+        "mag": 38,
+        "spd": 17
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 280,
+      "gold": 196,
+      "sprite": "assets/sprites/enemies/glacier_knight.png"
+    },
+    {
+      "id": "brass_griffin",
+      "name": "Brass Griffin",
+      "name_th": "กริฟฟอนทองแดง",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 31,
+      "stats": {
+        "hp": 1322,
+        "atk": 68,
+        "def": 46,
+        "mag": 42,
+        "spd": 17
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 310,
+      "gold": 217,
+      "sprite": "assets/sprites/enemies/brass_griffin.png"
+    },
+    {
+      "id": "granite_gargoyle",
+      "name": "Granite Gargoyle",
+      "name_th": "การ์กอยล์หินแกรนิต",
+      "zone_id": "zone3_sky_seals",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 29,
+      "stats": {
+        "hp": 1238,
+        "atk": 64,
+        "def": 43,
+        "mag": 39,
+        "spd": 17
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 290,
+      "gold": 203,
+      "sprite": "assets/sprites/enemies/granite_gargoyle.png"
+    },
+    {
+      "id": "boulder_crab",
+      "name": "Boulder Crab",
+      "name_th": "ปูยักษ์กระดองหิน",
+      "zone_id": "zone4_sea_ruins",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 40,
+      "stats": {
+        "hp": 1700,
+        "atk": 86,
+        "def": 59,
+        "mag": 54,
+        "spd": 20
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 400,
+      "gold": 280,
+      "sprite": "assets/sprites/enemies/boulder_crab.png"
+    },
+    {
+      "id": "drowned_sailor",
+      "name": "Drowned Sailor",
+      "name_th": "ผีดิบกะลาสี",
+      "zone_id": "zone4_sea_ruins",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 41,
+      "stats": {
+        "hp": 1742,
+        "atk": 88,
+        "def": 60,
+        "mag": 55,
+        "spd": 20
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 410,
+      "gold": 287,
+      "sprite": "assets/sprites/enemies/drowned_sailor.png"
+    },
+    {
+      "id": "mini_kraken",
+      "name": "Mini Kraken",
+      "name_th": "ปลาหมึกยักษ์เล็ก",
+      "zone_id": "zone4_sea_ruins",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 43,
+      "stats": {
+        "hp": 1826,
+        "atk": 92,
+        "def": 63,
+        "mag": 57,
+        "spd": 20
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 430,
+      "gold": 301,
+      "sprite": "assets/sprites/enemies/mini_kraken.png"
+    },
+    {
+      "id": "tomb_ghoul",
+      "name": "Tomb Ghoul",
+      "name_th": "ผีผ้าห่อศพ",
+      "zone_id": "zone4_sea_ruins",
+      "enemy_tier": "common",
+      "time_condition": "night_only",
+      "level": 45,
+      "stats": {
+        "hp": 1910,
+        "atk": 96,
+        "def": 65,
+        "mag": 60,
+        "spd": 21
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 450,
+      "gold": 315,
+      "sprite": "assets/sprites/enemies/tomb_ghoul.png"
+    },
+    {
+      "id": "fallen_cleric",
+      "name": "Fallen Cleric",
+      "name_th": "วิญญาณนักบวช",
+      "zone_id": "zone4_sea_ruins",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 44,
+      "stats": {
+        "hp": 1868,
+        "atk": 94,
+        "def": 64,
+        "mag": 59,
+        "spd": 21
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 440,
+      "gold": 308,
+      "sprite": "assets/sprites/enemies/fallen_cleric.png"
+    },
+    {
+      "id": "graveyard_zombie",
+      "name": "Graveyard Zombie",
+      "name_th": "ซอมบี้สุสาน",
+      "zone_id": "zone4_sea_ruins",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 39,
+      "stats": {
+        "hp": 1658,
+        "atk": 84,
+        "def": 57,
+        "mag": 52,
+        "spd": 19
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 390,
+      "gold": 273,
+      "sprite": "assets/sprites/enemies/graveyard_zombie.png"
+    },
+    {
+      "id": "clockwork_doll",
+      "name": "Clockwork Doll",
+      "name_th": "ตุ๊กตากลโบราณ",
+      "zone_id": "zone4_sea_ruins",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 46,
+      "stats": {
+        "hp": 1952,
+        "atk": 98,
+        "def": 67,
+        "mag": 61,
+        "spd": 21
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 460,
+      "gold": 322,
+      "sprite": "assets/sprites/enemies/clockwork_doll.png"
+    },
+    {
+      "id": "lava_worm",
+      "name": "Lava Worm",
+      "name_th": "หนอนลาวา",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 61,
+      "stats": {
+        "hp": 2582,
+        "atk": 128,
+        "def": 88,
+        "mag": 81,
+        "spd": 25
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 610,
+      "gold": 427,
+      "sprite": "assets/sprites/enemies/lava_worm.png"
+    },
+    {
+      "id": "bone_dragon",
+      "name": "Bone Dragon",
+      "name_th": "มังกรกระดูก",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 66,
+      "stats": {
+        "hp": 2792,
+        "atk": 138,
+        "def": 95,
+        "mag": 87,
+        "spd": 26
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 660,
+      "gold": 462,
+      "sprite": "assets/sprites/enemies/bone_dragon.png"
+    },
+    {
+      "id": "earth_drake",
+      "name": "Earth Drake",
+      "name_th": "มังกรดิน",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 62,
+      "stats": {
+        "hp": 2624,
+        "atk": 130,
+        "def": 89,
+        "mag": 82,
+        "spd": 25
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 620,
+      "gold": 434,
+      "sprite": "assets/sprites/enemies/earth_drake.png"
+    },
+    {
+      "id": "hell_bat",
+      "name": "Hell Bat",
+      "name_th": "ค้างคาวเพลิง",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 60,
+      "stats": {
+        "hp": 2540,
+        "atk": 126,
+        "def": 87,
+        "mag": 80,
+        "spd": 25
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 600,
+      "gold": 420,
+      "sprite": "assets/sprites/enemies/hell_bat.png"
+    },
+    {
+      "id": "ash_warrior",
+      "name": "Ash Warrior",
+      "name_th": "นักรบเถ้าถ่าน",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 63,
+      "stats": {
+        "hp": 2666,
+        "atk": 132,
+        "def": 91,
+        "mag": 83,
+        "spd": 25
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 630,
+      "gold": 441,
+      "sprite": "assets/sprites/enemies/ash_warrior.png"
+    },
+    {
+      "id": "shadow_sorcerer",
+      "name": "Shadow Sorcerer",
+      "name_th": "จอมเวทลัทธิมืด",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 65,
+      "stats": {
+        "hp": 2750,
+        "atk": 136,
+        "def": 94,
+        "mag": 86,
+        "spd": 26
+      },
+      "weakness": [
+        "light"
+      ],
+      "exp": 650,
+      "gold": 455,
+      "sprite": "assets/sprites/enemies/shadow_sorcerer.png"
+    },
+    {
+      "id": "lesser_ifrit",
+      "name": "Lesser Ifrit",
+      "name_th": "อีฟริทรับใช้",
+      "zone_id": "zone5_volcano_ruin",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 67,
+      "stats": {
+        "hp": 2834,
+        "atk": 140,
+        "def": 96,
+        "mag": 89,
+        "spd": 26
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 670,
+      "gold": 469,
+      "sprite": "assets/sprites/enemies/lesser_ifrit.png"
+    },
+    {
+      "id": "golden_shadow",
+      "name": "Golden Shadow",
+      "name_th": "อัศวินทองคำเงา",
+      "zone_id": "zone6_spire_100f",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 84,
+      "stats": {
+        "hp": 3548,
+        "atk": 174,
+        "def": 120,
+        "mag": 111,
+        "spd": 31
+      },
+      "weakness": [
+        "light"
+      ],
+      "exp": 840,
+      "gold": 588,
+      "sprite": "assets/sprites/enemies/golden_shadow.png"
+    },
+    {
+      "id": "crystal_dragon",
+      "name": "Crystal Dragon",
+      "name_th": "มังกรคริสตัล",
+      "zone_id": "zone6_spire_100f",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 87,
+      "stats": {
+        "hp": 3674,
+        "atk": 180,
+        "def": 124,
+        "mag": 115,
+        "spd": 31
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 870,
+      "gold": 609,
+      "sprite": "assets/sprites/enemies/crystal_dragon.png"
+    },
+    {
+      "id": "chrono_reaper",
+      "name": "Chrono Reaper",
+      "name_th": "ยมทูตแห่งกาลเวลา",
+      "zone_id": "zone6_spire_100f",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 86,
+      "stats": {
+        "hp": 3632,
+        "atk": 178,
+        "def": 123,
+        "mag": 113,
+        "spd": 31
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 860,
+      "gold": 602,
+      "sprite": "assets/sprites/enemies/chrono_reaper.png"
+    },
+    {
+      "id": "mk2_automaton",
+      "name": "MK-II Automaton",
+      "name_th": "หุ่นยนต์พิฆาต",
+      "zone_id": "zone6_spire_100f",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 85,
+      "stats": {
+        "hp": 3590,
+        "atk": 176,
+        "def": 121,
+        "mag": 112,
+        "spd": 31
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 850,
+      "gold": 595,
+      "sprite": "assets/sprites/enemies/mk2_automaton.png"
+    },
+    {
+      "id": "tri_eye_fiend",
+      "name": "Tri-Eye Fiend",
+      "name_th": "อสูรมารสามตา",
+      "zone_id": "zone6_spire_100f",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 83,
+      "stats": {
+        "hp": 3506,
+        "atk": 172,
+        "def": 119,
+        "mag": 109,
+        "spd": 30
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 830,
+      "gold": 581,
+      "sprite": "assets/sprites/enemies/tri_eye_fiend.png"
+    },
+    {
+      "id": "elder_hydra",
+      "name": "Elder Hydra",
+      "name_th": "ไฮดรา 5 หัว",
+      "zone_id": "zone6_spire_100f",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 89,
+      "stats": {
+        "hp": 3758,
+        "atk": 184,
+        "def": 127,
+        "mag": 117,
+        "spd": 32
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 890,
+      "gold": 623,
+      "sprite": "assets/sprites/enemies/elder_hydra.png"
+    },
+    {
+      "id": "fallen_seraph",
+      "name": "Fallen Seraph",
+      "name_th": "ทูตสวรรค์ตกสวรรค์",
+      "zone_id": "zone6_spire_100f",
+      "enemy_tier": "common",
+      "time_condition": "any",
+      "level": 91,
+      "stats": {
+        "hp": 3842,
+        "atk": 188,
+        "def": 130,
+        "mag": 120,
+        "spd": 32
+      },
+      "weakness": [
+        "fire"
+      ],
+      "exp": 910,
+      "gold": 637,
+      "sprite": "assets/sprites/enemies/fallen_seraph.png"
+    }
+  ],
+  "quest_and_bounty_bosses": [
+    {
+      "id": "volcan_automaton",
+      "name": "Volcan Automaton",
+      "name_th": "จักรกลคลั่ง โวลแคน",
+      "enemy_tier": "quest_boss",
+      "quest_owner": "bark",
+      "zone_id": "zone2_mines_ice",
+      "level": 48,
+      "stats": {
+        "hp": 18500,
+        "atk": 125,
+        "def": 110,
+        "mag": 75,
+        "spd": 16
+      },
+      "weakness": [
+        "lightning",
+        "ice"
+      ],
+      "sprite": "assets/sprites/bosses/volcan_automaton.png",
+      "enrage_ultimate": {
+        "id": "ult_meltdown_slam",
+        "name_th": "ทุบเตาหลอมระเบิด",
+        "warning_text": "แรงดันไอน้ำของโวลแคนพุ่งถึงขีดสุด!",
+        "charge_turns": 1,
+        "power_multiplier": 2.8,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "cursed_archivist",
+      "name": "Cursed Archivist",
+      "name_th": "บรรณารักษ์ต้องสาป",
+      "enemy_tier": "quest_boss",
+      "quest_owner": "luna",
+      "zone_id": "zone4_sea_ruins",
+      "level": 52,
+      "stats": {
+        "hp": 16200,
+        "atk": 70,
+        "def": 80,
+        "mag": 145,
+        "spd": 25
+      },
+      "weakness": [
+        "light",
+        "fire"
+      ],
+      "sprite": "assets/sprites/bosses/cursed_archivist.png",
+      "enrage_ultimate": {
+        "id": "ult_forbidden_tome",
+        "name_th": "คัมภีร์ต้องห้ามทำลายล้าง",
+        "warning_text": "หน้ากระดาษอาคมกำลังหมุนวนรอบตัวบรรณารักษ์!",
+        "charge_turns": 1,
+        "power_multiplier": 3.0,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "traitor_guildmaster",
+      "name": "Traitor Guildmaster",
+      "name_th": "อดีตหัวหน้ากิลด์ทรยศ",
+      "enemy_tier": "quest_boss",
+      "quest_owner": "raven",
+      "zone_id": "zone4_sea_ruins",
+      "level": 50,
+      "stats": {
+        "hp": 17000,
+        "atk": 138,
+        "def": 75,
+        "mag": 65,
+        "spd": 34
+      },
+      "weakness": [
+        "light"
+      ],
+      "sprite": "assets/sprites/bosses/traitor_guildmaster.png",
+      "enrage_ultimate": {
+        "id": "ult_shadow_execution",
+        "name_th": "สังหารเงาไร้เสียง",
+        "warning_text": "อดีตหัวหน้ากิลด์หายตัวเข้าไปในเงามืด...",
+        "charge_turns": 1,
+        "power_multiplier": 3.4,
+        "target": "single_lowest_hp"
+      }
+    },
+    {
+      "id": "tempest_wyrm",
+      "name": "Ancient Tempest Wyrm",
+      "name_th": "มังกรพายุโบราณ",
+      "enemy_tier": "quest_boss",
+      "quest_owner": "vera",
+      "zone_id": "zone3_sky_seals",
+      "level": 55,
+      "stats": {
+        "hp": 22000,
+        "atk": 140,
+        "def": 95,
+        "mag": 135,
+        "spd": 30
+      },
+      "weakness": [
+        "earth",
+        "arrow"
+      ],
+      "sprite": "assets/sprites/bosses/tempest_wyrm.png",
+      "enrage_ultimate": {
+        "id": "ult_hurricane_roar",
+        "name_th": "คำรามพายุสลาตัน",
+        "warning_text": "เมฆพายุหมุนวนเหนือยอดผาเมฆา!",
+        "charge_turns": 1,
+        "power_multiplier": 3.1,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "sand_king",
+      "name": "Sand King",
+      "name_th": "ราชันย์แมงป่องทราย",
+      "enemy_tier": "bounty_boss",
+      "bounty_rank": 1,
+      "zone_id": "zone4_sea_ruins",
+      "level": 46,
+      "stats": {
+        "hp": 19500,
+        "atk": 132,
+        "def": 115,
+        "mag": 60,
+        "spd": 20
+      },
+      "weakness": [
+        "ice"
+      ],
+      "sprite": "assets/sprites/bosses/sand_king.png",
+      "enrage_ultimate": {
+        "id": "ult_desert_bury",
+        "name_th": "พายุทรายกลืนชีพ",
+        "warning_text": "ผืนทรายใต้เท้ากำลังสั่นสะเทือนอย่างรุนแรง!",
+        "charge_turns": 1,
+        "power_multiplier": 2.9,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "abyssal_kraken",
+      "name": "Abyssal Kraken",
+      "name_th": "คราเคนแห่งร่องน้ำลึก",
+      "enemy_tier": "bounty_boss",
+      "bounty_rank": 2,
+      "zone_id": "zone4_sea_ruins",
+      "level": 58,
+      "stats": {
+        "hp": 26000,
+        "atk": 148,
+        "def": 100,
+        "mag": 125,
+        "spd": 22
+      },
+      "weakness": [
+        "lightning"
+      ],
+      "sprite": "assets/sprites/bosses/abyssal_kraken.png",
+      "enrage_ultimate": {
+        "id": "ult_maelstrom",
+        "name_th": "น้ำวนกลืนสมุทร",
+        "warning_text": "คราเคนกำลังดูดมวลน้ำรอบทิศทาง!",
+        "charge_turns": 1,
+        "power_multiplier": 3.2,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "headless_rider",
+      "name": "Headless Rider",
+      "name_th": "ดูลาฮานขี่ม้าผี",
+      "enemy_tier": "bounty_boss",
+      "bounty_rank": 3,
+      "zone_id": "zone4_sea_ruins",
+      "time_condition": "night_only",
+      "level": 62,
+      "stats": {
+        "hp": 28500,
+        "atk": 162,
+        "def": 118,
+        "mag": 95,
+        "spd": 32
+      },
+      "weakness": [
+        "light"
+      ],
+      "sprite": "assets/sprites/bosses/headless_rider.png",
+      "enrage_ultimate": {
+        "id": "ult_midnight_charge",
+        "name_th": "อาชามรณะควบทะยาน",
+        "warning_text": "เสียงเกือกม้าวิญญาณดังก้องไปทั่วสุสาน!",
+        "charge_turns": 1,
+        "power_multiplier": 3.3,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "elder_griffin",
+      "name": "Elder Griffin",
+      "name_th": "กริฟฟอนทองคำบรรพกาล",
+      "enemy_tier": "bounty_boss",
+      "bounty_rank": 4,
+      "zone_id": "zone3_sky_seals",
+      "level": 66,
+      "stats": {
+        "hp": 31000,
+        "atk": 170,
+        "def": 110,
+        "mag": 120,
+        "spd": 38
+      },
+      "weakness": [
+        "dark",
+        "arrow"
+      ],
+      "sprite": "assets/sprites/bosses/elder_griffin.png",
+      "enrage_ultimate": {
+        "id": "ult_golden_gale",
+        "name_th": "พายุขนทองคำพิพากษา",
+        "warning_text": "กริฟฟอนทะยานขึ้นสูงสู่ดวงอาทิตย์!",
+        "charge_turns": 1,
+        "power_multiplier": 3.4,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "iron_jaw_gargoyle",
+      "name": "Iron-Jaw Gargoyle",
+      "name_th": "การ์กอยล์กรามเหล็ก",
+      "enemy_tier": "midboss",
+      "zone_id": "zone1_castle_woods",
+      "level": 9,
+      "stats": {
+        "hp": 1150,
+        "atk": 26,
+        "def": 18,
+        "mag": 10,
+        "spd": 14
+      },
+      "weakness": [
+        "lightning",
+        "hammer"
+      ],
+      "sprite": "assets/sprites/bosses/iron_jaw_gargoyle.png",
+      "enrage_ultimate": {
+        "id": "ult_iron_bite",
+        "name_th": "เขี้ยวเหล็กขย้ำหิน",
+        "warning_text": "การ์กอยล์อ้ากรามเหล็กเตรียมพุ่งชน!",
+        "charge_turns": 1,
+        "power_multiplier": 2.2,
+        "target": "single_highest_atk"
+      }
+    },
+    {
+      "id": "bloodthirsty_wyvern",
+      "name": "Bloodthirsty Wyvern",
+      "name_th": "ไวเวิร์นกระหายเลือด",
+      "enemy_tier": "midboss",
+      "zone_id": "zone1_castle_woods",
+      "level": 12,
+      "stats": {
+        "hp": 1450,
+        "atk": 30,
+        "def": 15,
+        "mag": 16,
+        "spd": 18
+      },
+      "weakness": [
+        "ice",
+        "arrow"
+      ],
+      "sprite": "assets/sprites/bosses/bloodthirsty_wyvern.png",
+      "enrage_ultimate": {
+        "id": "ult_crimson_dive",
+        "name_th": "โฉบสังหารโลหิต",
+        "warning_text": "ไวเวิร์นทะยานขึ้นเหนือหมอกพิษ!",
+        "charge_turns": 1,
+        "power_multiplier": 2.4,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "brigand_captain_grim",
+      "name": "Brigand Captain Grim",
+      "name_th": "กัปตันโจรสลัดบก กริม",
+      "enemy_tier": "midboss",
+      "zone_id": "zone2_mines_ice",
+      "level": 16,
+      "stats": {
+        "hp": 2600,
+        "atk": 38,
+        "def": 24,
+        "mag": 12,
+        "spd": 19
+      },
+      "weakness": [
+        "fire"
+      ],
+      "sprite": "assets/sprites/bosses/brigand_captain_grim.png",
+      "enrage_ultimate": {
+        "id": "ult_wild_flurry",
+        "name_th": "ระบำดาบคลั่ง",
+        "warning_text": "กริมชักดาบคู่ออกมาพร้อมรอยยิ้มอำมหิต!",
+        "charge_turns": 1,
+        "power_multiplier": 2.5,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "corrupted_mechanist",
+      "name": "Corrupted Mechanist",
+      "name_th": "ช่างกลคลุ้มคลั่ง",
+      "enemy_tier": "midboss",
+      "zone_id": "zone2_mines_ice",
+      "level": 19,
+      "stats": {
+        "hp": 3400,
+        "atk": 42,
+        "def": 34,
+        "mag": 28,
+        "spd": 14
+      },
+      "weakness": [
+        "lightning"
+      ],
+      "sprite": "assets/sprites/bosses/corrupted_mechanist.png",
+      "enrage_ultimate": {
+        "id": "ult_steam_explosion",
+        "name_th": "ระเบิดหม้อไอน้ำ",
+        "warning_text": "เครื่องจักรของช่างกลเริ่มสั่นและปล่อยควันแดง!",
+        "charge_turns": 1,
+        "power_multiplier": 2.6,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "frost_bane_chimera",
+      "name": "Frost-Bane Chimera",
+      "name_th": "ไคเมร่าน้ำแข็ง",
+      "enemy_tier": "midboss",
+      "zone_id": "zone3_sky_seals",
+      "level": 28,
+      "stats": {
+        "hp": 6800,
+        "atk": 68,
+        "def": 46,
+        "mag": 62,
+        "spd": 22
+      },
+      "weakness": [
+        "fire"
+      ],
+      "sprite": "assets/sprites/bosses/frost_bane_chimera.png",
+      "enrage_ultimate": {
+        "id": "ult_blizzard_breath",
+        "name_th": "ลมหายใจพายุหิมะ",
+        "warning_text": "หัวทั้งสามของไคเมร่าสูดไอเย็นเข้าปอด!",
+        "charge_turns": 1,
+        "power_multiplier": 2.8,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "shadow_inquisitor",
+      "name": "Shadow Inquisitor",
+      "name_th": "ผู้ไต่สวนเงามืด",
+      "enemy_tier": "midboss",
+      "zone_id": "zone4_sea_ruins",
+      "level": 42,
+      "stats": {
+        "hp": 14500,
+        "atk": 95,
+        "def": 72,
+        "mag": 115,
+        "spd": 27
+      },
+      "weakness": [
+        "light"
+      ],
+      "sprite": "assets/sprites/bosses/shadow_inquisitor.png",
+      "enrage_ultimate": {
+        "id": "ult_dark_verdict",
+        "name_th": "คำพิพากษาแห่งเงา",
+        "warning_text": "ผู้ไต่สวนยกตราชั่งต้องสาปขึ้นสูง!",
+        "charge_turns": 1,
+        "power_multiplier": 2.9,
+        "target": "all_party"
+      }
+    }
+  ],
+  "story_bosses": [
+    {
+      "id": "royal_knight_seth",
+      "name": "Royal Knight Seth",
+      "name_th": "อัศวินหลวงเซธ (ฉากดวล)",
+      "enemy_tier": "storyboss",
+      "zone_id": "zone2_mines_ice",
+      "level": 20,
+      "stats": {
+        "hp": 4200,
+        "atk": 46,
+        "def": 36,
+        "mag": 15,
+        "spd": 18
+      },
+      "weakness": [
+        "lightning"
+      ],
+      "sprite": "assets/sprites/bosses/seth_duel.png",
+      "enrage_ultimate": {
+        "id": "ult_royal_vanguard",
+        "name_th": "ดาบผ่าเกียรติยศ",
+        "warning_text": "เซธตั้งดาบมั่น... แรงกดดันมหาศาลแผ่ออกมา!",
+        "charge_turns": 1,
+        "power_multiplier": 2.6,
+        "target": "front_row"
+      }
+    },
+    {
+      "id": "malcor_phase3",
+      "name": "Emperor Malcor (Final Phase)",
+      "name_th": "จักรพรรดิมาลคอร์ (ร่างเทพมาร)",
+      "enemy_tier": "storyboss",
+      "zone_id": "zone5_volcano_ruin",
+      "level": 75,
+      "stats": {
+        "hp": 65000,
+        "atk": 195,
+        "def": 135,
+        "mag": 190,
+        "spd": 32
+      },
+      "weakness": [
+        "light"
+      ],
+      "sprite": "assets/sprites/bosses/malcor_phase3.png",
+      "enrage_ultimate": {
+        "id": "ult_shattered_eclipse",
+        "name_th": "สุริยคราสทลายภพ",
+        "warning_text": "มาลคอร์กำลังดูดกลืนความมืด... พลังกำลังจะปะทุ!",
+        "charge_turns": 1,
+        "power_multiplier": 3.5,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "captain_of_the_guard",
+      "name": "Captain of the Guard",
+      "name_th": "หัวหน้าองครักษ์ประตูท่อ",
+      "enemy_tier": "storyboss",
+      "zone_id": "zone1_castle_woods",
+      "level": 5,
+      "stats": {
+        "hp": 650,
+        "atk": 18,
+        "def": 12,
+        "mag": 6,
+        "spd": 12
+      },
+      "weakness": [
+        "fire",
+        "lightning"
+      ],
+      "sprite": "assets/sprites/bosses/captain_of_the_guard.png",
+      "enrage_ultimate": {
+        "id": "ult_halberd_sweep",
+        "name_th": "กวาดทวนพิทักษ์วัง",
+        "warning_text": "หัวหน้าองครักษ์ตั้งท่ากวาดทวนรอบทิศ!",
+        "charge_turns": 1,
+        "power_multiplier": 2.2,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "cyclops_mine_warden",
+      "name": "Cyclops Mine Warden",
+      "name_th": "ยักษ์ตาเดียวผู้คุมเหมือง",
+      "enemy_tier": "storyboss",
+      "zone_id": "zone2_mines_ice",
+      "level": 18,
+      "stats": {
+        "hp": 3600,
+        "atk": 48,
+        "def": 32,
+        "mag": 8,
+        "spd": 10
+      },
+      "weakness": [
+        "lightning"
+      ],
+      "sprite": "assets/sprites/bosses/cyclops.png",
+      "enrage_ultimate": {
+        "id": "ult_boulder_crush",
+        "name_th": "ทุบหินถล่มเหมือง",
+        "warning_text": "ยักษ์ตาเดียวยกเสาหินขนาดมหึมาขึ้นเหนือหัว!",
+        "charge_turns": 1,
+        "power_multiplier": 2.5,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "seal_guardian_all",
+      "name": "Guardian of the 3 Elemental Seals",
+      "name_th": "ผู้พิทักษ์สามตราประทับธาตุ",
+      "enemy_tier": "storyboss",
+      "zone_id": "zone3_sky_seals",
+      "level": 31,
+      "stats": {
+        "hp": 9200,
+        "atk": 76,
+        "def": 55,
+        "mag": 82,
+        "spd": 21
+      },
+      "weakness": [
+        "light",
+        "dark"
+      ],
+      "sprite": "assets/sprites/bosses/seal_guardian.png",
+      "enrage_ultimate": {
+        "id": "ult_tri_element_nova",
+        "name_th": "ตรีธาตุระเบิดฟ้า",
+        "warning_text": "ตราประทับป่า น้ำแข็ง และสายฟ้ากำลังหลอมรวมกัน!",
+        "charge_turns": 1,
+        "power_multiplier": 2.9,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "infernus_bound",
+      "name": "Infernus (Bound by Chains)",
+      "name_th": "อินเฟอร์นัส (ร่างถูกล่ามโซ่)",
+      "enemy_tier": "storyboss",
+      "zone_id": "zone3_sky_seals",
+      "level": 34,
+      "stats": {
+        "hp": 11500,
+        "atk": 88,
+        "def": 64,
+        "mag": 75,
+        "spd": 24
+      },
+      "weakness": [
+        "ice"
+      ],
+      "absorb": [
+        "fire"
+      ],
+      "sprite": "assets/sprites/party/infernus_bound.png",
+      "enrage_ultimate": {
+        "id": "ult_chained_inferno",
+        "name_th": "เพลิงพิโรธทลายโซ่",
+        "warning_text": "อินเฟอร์นัสคำรามจนโซ่ตรวนอาคมสั่นสะเทือน!",
+        "charge_turns": 1,
+        "power_multiplier": 2.8,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "corrupted_royal_pair",
+      "name": "Corrupted King & Queen",
+      "name_th": "คู่อดีตราชา-ราชินีต้องสาป",
+      "enemy_tier": "storyboss",
+      "zone_id": "zone5_volcano_ruin",
+      "level": 60,
+      "stats": {
+        "hp": 29000,
+        "atk": 145,
+        "def": 108,
+        "mag": 150,
+        "spd": 28
+      },
+      "weakness": [
+        "light"
+      ],
+      "sprite": "assets/sprites/bosses/corrupted_royal_pair.png",
+      "enrage_ultimate": {
+        "id": "ult_royal_lament",
+        "name_th": "บทคร่ำครวญแห่งบัลลังก์",
+        "warning_text": "มงกุฎต้องสาปทั้งสองเปล่งแสงสีม่วงดำ!",
+        "charge_turns": 1,
+        "power_multiplier": 3.1,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "fallen_seth",
+      "name": "Fallen Seth",
+      "name_th": "อัศวินปีศาจเซธ",
+      "enemy_tier": "storyboss",
+      "zone_id": "zone5_volcano_ruin",
+      "level": 65,
+      "stats": {
+        "hp": 36000,
+        "atk": 168,
+        "def": 120,
+        "mag": 110,
+        "spd": 31
+      },
+      "weakness": [
+        "light"
+      ],
+      "sprite": "assets/sprites/party/seth_late.png",
+      "enrage_ultimate": {
+        "id": "ult_fallen_oath",
+        "name_th": "ดาบคำสัตย์ที่แตกสลาย",
+        "warning_text": "ออร่าความมืดทะลักออกจากเกราะของเซธ!",
+        "charge_turns": 1,
+        "power_multiplier": 3.2,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "malcor_phase1",
+      "name": "Emperor Malcor (Phase 1)",
+      "name_th": "จักรพรรดิมาลคอร์ (ร่างจอมราชันย์)",
+      "enemy_tier": "storyboss",
+      "zone_id": "zone5_volcano_ruin",
+      "level": 70,
+      "stats": {
+        "hp": 42000,
+        "atk": 172,
+        "def": 125,
+        "mag": 165,
+        "spd": 29
+      },
+      "weakness": [
+        "light"
+      ],
+      "sprite": "assets/sprites/bosses/malcor_phase1.png",
+      "enrage_ultimate": {
+        "id": "ult_dark_decree",
+        "name_th": "ราชโองการทมิฬ",
+        "warning_text": "มาลคอร์ยกคทาแห่งเงาขึ้นเหนือบัลลังก์!",
+        "charge_turns": 1,
+        "power_multiplier": 3.2,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "malcor_phase2",
+      "name": "Emperor Malcor (Phase 2)",
+      "name_th": "จักรพรรดิมาลคอร์ (ร่างปีกมาร)",
+      "enemy_tier": "storyboss",
+      "zone_id": "zone5_volcano_ruin",
+      "level": 73,
+      "stats": {
+        "hp": 52000,
+        "atk": 185,
+        "def": 130,
+        "mag": 178,
+        "spd": 31
+      },
+      "weakness": [
+        "light",
+        "fire"
+      ],
+      "sprite": "assets/sprites/bosses/malcor_phase2.png",
+      "enrage_ultimate": {
+        "id": "ult_abyss_wing",
+        "name_th": "พายุปีกอเวจี",
+        "warning_text": "ปีกทมิฬของมาลคอร์แผ่ขยายปกคลุมท้องฟ้า!",
+        "charge_turns": 1,
+        "power_multiplier": 3.4,
+        "target": "all_party"
+      }
+    }
+  ],
+  "superbosses": [
+    {
+      "id": "tiamat",
+      "name": "Tiamat",
+      "name_th": "เทียแมท",
+      "enemy_tier": "superboss",
+      "zone_id": "zone6_spire_100f",
+      "level": 90,
+      "stats": {
+        "hp": 110000,
+        "atk": 220,
+        "def": 160,
+        "mag": 215,
+        "spd": 36
+      },
+      "weakness": [
+        "light"
+      ],
+      "sprite": "assets/sprites/bosses/tiamat.png",
+      "enrage_ultimate": {
+        "id": "ult_elemental_cataclysm",
+        "name_th": "มังกรคลั่งถล่มฟ้า",
+        "warning_text": "หัวทั้งห้าของเทียแมทกำลังรวบรวมพลังธาตุพร้อมกัน!",
+        "charge_turns": 1,
+        "power_multiplier": 3.8,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "aurelius_100f",
+      "name": "Aurelius, The Shattered God",
+      "name_th": "เทพเจ้าออร์เรเลียส (ชั้น 100)",
+      "enemy_tier": "superboss",
+      "zone_id": "zone6_spire_100f",
+      "level": 99,
+      "stats": {
+        "hp": 180000,
+        "atk": 250,
+        "def": 185,
+        "mag": 260,
+        "spd": 42
+      },
+      "weakness": [],
+      "sprite": "assets/sprites/bosses/aurelius_100f.png",
+      "enrage_ultimate": {
+        "id": "ult_dimensional_rift",
+        "name_th": "รอยร้าวแห่งกาลเวลา",
+        "warning_text": "มิติรอบตัวกำลังบิดเบี้ยว...",
+        "charge_turns": 1,
+        "power_multiplier": 4.0,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "first_paladin",
+      "name": "The First Paladin",
+      "name_th": "อัศวินปฐมกาล",
+      "enemy_tier": "superboss",
+      "zone_id": "zone6_spire_100f",
+      "level": 92,
+      "stats": {
+        "hp": 125000,
+        "atk": 230,
+        "def": 170,
+        "mag": 200,
+        "spd": 38
+      },
+      "weakness": [
+        "dark"
+      ],
+      "sprite": "assets/sprites/bosses/first_paladin.png",
+      "enrage_ultimate": {
+        "id": "ult_ancient_judgment",
+        "name_th": "ทัณฑ์อัศวินบรรพกาล",
+        "warning_text": "ดาบวิญญาณทั้งแปดเล่มกำลังเปล่งแสงสีทอง!",
+        "charge_turns": 1,
+        "power_multiplier": 3.8,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "omega_prime",
+      "name": "Omega-Prime",
+      "name_th": "โอเมก้า-ไพรม์",
+      "enemy_tier": "superboss",
+      "zone_id": "zone6_spire_100f",
+      "level": 95,
+      "stats": {
+        "hp": 140000,
+        "atk": 240,
+        "def": 190,
+        "mag": 210,
+        "spd": 34
+      },
+      "weakness": [
+        "lightning"
+      ],
+      "sprite": "assets/sprites/bosses/omega_prime.png",
+      "enrage_ultimate": {
+        "id": "ult_wave_cannon",
+        "name_th": "ปืนใหญ่คลื่นทำลายล้าง",
+        "warning_text": "แกนพลังงานของโอเมก้า-ไพรม์กำลังชาร์จถึง 100%!",
+        "charge_turns": 1,
+        "power_multiplier": 3.9,
+        "target": "all_party"
+      }
+    },
+    {
+      "id": "nosferatu",
+      "name": "Nosferatu",
+      "name_th": "นอสเฟอราตู",
+      "enemy_tier": "superboss",
+      "zone_id": "zone6_spire_100f",
+      "time_condition": "night_only",
+      "level": 96,
+      "stats": {
+        "hp": 135000,
+        "atk": 225,
+        "def": 165,
+        "mag": 245,
+        "spd": 40
+      },
+      "weakness": [
+        "light",
+        "fire"
+      ],
+      "sprite": "assets/sprites/bosses/nosferatu.png",
+      "enrage_ultimate": {
+        "id": "ult_blood_moon_feast",
+        "name_th": "งานเลี้ยงจันทราโลหิต",
+        "warning_text": "ท้องฟ้ายามค่ำคืนถูกย้อมเป็นสีแดงฉาน!",
+        "charge_turns": 1,
+        "power_multiplier": 3.7,
+        "target": "all_party"
+      }
+    }
+  ]
+}

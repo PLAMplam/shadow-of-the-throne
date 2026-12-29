@@ -1,0 +1,22 @@
+{
+  "enrage_ultimate": {
+    "malcor_phase3": {
+      "id": "ult_shattered_eclipse",
+      "name_th": "สุริยคราสทลายภพ",
+      "warning_text": "มาลคอร์กำลังดูดกลืนความมืด... พลังกำลังจะปะทุ!",
+      "charge_turns": 1,
+      "power_multiplier": 3.5,
+      "target": "all_party",
+      "effect": "โจมตีหมู่รุนแรงมาก (ต้องกด Guard หรือให้อินเฟอร์นัสกางปีกป้องกัน)"
+    },
+    "aurelius_100f": {
+      "id": "ult_dimensional_rift",
+      "name_th": "รอยร้าวแห่งกาลเวลา",
+      "warning_text": "มิติรอบตัวกำลังบิดเบี้ยว...",
+      "charge_turns": 1,
+      "power_multiplier": 4.0,
+      "target": "all_party",
+      "effect": "ลด HP ทั้งทีมเหลือ 10% หากไม่มีเกราะป้องกันหรือบัฟต้านทาน"
+    }
+  }
+}

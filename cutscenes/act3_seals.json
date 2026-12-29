@@ -1,0 +1,29 @@
+{
+  "cutscene_id": "act3_dragon_tower_chains",
+  "zone_id": "zone3_sky_seals",
+  "bgm": "bgm_dragon_awakening",
+  "events": [
+    { "type": "fade_in", "duration_ms": 600 },
+    { "type": "camera_pan", "target": "chained_dragon", "duration_ms": 900 },
+    {
+      "type": "dialog",
+      "speaker": "vera",
+      "name_th": "เวร่า",
+      "portrait": "assets/sprites/party/vera_early.png",
+      "text": "นั่น... มังกรแดงเพลิงอินเฟอร์นัส! มันถูกโซ่ตรวนอาคมของสามตราประทับล่ามเอาไว้!"
+    },
+    {
+      "type": "dialog",
+      "speaker": "infernus",
+      "name_th": "อินเฟอร์นัส",
+      "portrait": "assets/sprites/party/infernus_bound.png",
+      "text": "จงพิสูจน์ว่าพวกเจ้าคู่ควรแก่เปลวเพลิงนี้... ทำลายโซ่ตรวนและเอาชนะความคลุ้มคลั่งของข้าให้ได้!"
+    },
+    {
+      "type": "start_battle",
+      "enemies": ["infernus_bound"],
+      "can_escape": false,
+      "on_victory": "cutscene_act3_infernus_joins"
+    }
+  ]
+}

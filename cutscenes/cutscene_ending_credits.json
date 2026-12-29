@@ -1,0 +1,39 @@
+{
+  "cutscene_id": "cutscene_ending_credits",
+  "zone_id": "zone5_volcano_ruin",
+  "bgm": "bgm_dawn_eternal",
+  "events": [
+    { "type": "fade_in", "duration_ms": 1000 },
+    { "type": "camera_pan", "target": "sunrise_horizon", "duration_ms": 1200 },
+    {
+      "type": "dialog",
+      "speaker": "malcor",
+      "name_th": "จักรพรรดิมาลคอร์",
+      "portrait": "assets/sprites/bosses/malcor_phase3.png",
+      "text": "เป็นไปไม่ได้... แสงรุ่งอรุณของพวกเจ้า... แผดเผาความมืดของข้า..."
+    },
+    {
+      "type": "dialog",
+      "speaker": "hero",
+      "name_th": "อัศวินตัวเอก",
+      "portrait": "assets/sprites/party/hero_late.png",
+      "text": "ทุกอย่างจบลงแล้ว... โลกกลับมาสว่างอีกครั้ง"
+    },
+    {
+      "type": "dialog",
+      "speaker": "elena",
+      "name_th": "เจ้าหญิงเอลีน่า",
+      "portrait": "assets/sprites/party/elena_late.png",
+      "text": "ขอบคุณทุกคนจริงๆ ค่ะ... จากนี้ไปคือยุคใหม่ของเราทุกคน"
+    },
+    {
+      "type": "dialog",
+      "speaker": "infernus",
+      "name_th": "อินเฟอร์นัส",
+      "portrait": "assets/sprites/party/infernus_awakened.png",
+      "text": "ตำนานของเงาบัลลังก์กับปีกเพลิงจะถูกเล่าขานไปชั่วนิรันดร์..."
+    },
+    { "type": "unlock_mode", "mode_id": "post_game_spire" },
+    { "type": "show_credits", "title": "Shadow of the Throne & Wings of Flame" }
+  ]
+}
