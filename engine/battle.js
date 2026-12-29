@@ -205,12 +205,18 @@ export class BattleSystem {
     this.sanctuaryShieldTurns = 0;
     this.atkBuffTurns = 0;
     this.bonusGold = 0;
+    this.vfxList = [];
+    this.shakeTime = 0;
+    this.shakeIntensity = 0;
   }
 
   start(activeParty, enemyList, isBoss = false) {
     this.isBoss = isBoss;
     this.ended = false;
     this.animEffects = [];
+    this.vfxList = [];
+    this.shakeTime = 0;
+    this.shakeIntensity = 0;
     this.pausedForInput = false;
     this.activeActor = null;
     this.wingShieldTurns = 0;
@@ -278,11 +284,25 @@ export class BattleSystem {
 
   update(dt) {
     if (this.ended) return;
+    if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
     for (const fx of this.animEffects) {
       fx.timer -= dt;
-      fx.y -= dt * 36;
+      if (fx.vy !== undefined) {
+        fx.y += fx.vy * dt;
+        fx.vy += (fx.gravity ?? 150) * dt;
+      } else {
+        fx.y -= dt * 36;
+      }
     }
     this.animEffects = this.animEffects.filter((fx) => fx.timer > 0);
+
+    for (const v of this.vfxList) v.timer -= dt;
+    this.vfxList = this.vfxList.filter((v) => v.timer > 0);
+
+    for (const u of [...this.party, ...this.enemies]) {
+      if (u.hitFlashTimer > 0) u.hitFlashTimer = Math.max(0, u.hitFlashTimer - dt);
+      if (u.lungeTimer > 0) u.lungeTimer = Math.max(0, u.lungeTimer - dt);
+    }
 
     if (this.pausedForInput) return;
 
@@ -301,8 +321,9 @@ export class BattleSystem {
         if (ready.status === "poison") {
           const pdmg = Math.max(4, Math.round(ready.maxHp * 0.05));
           ready.hp = Math.max(1, ready.hp - pdmg);
+          this.triggerHitFlash(ready, 0.12);
           const c = this.getUnitCoords(ready);
-          this.spawnText(`-${pdmg} พิษ`, c.x, c.y - 36, "#a3e635");
+          this.spawnText(`-${pdmg} พิษ`, c.x, c.y - 36, "#c084fc", { scale: 1.05 });
         }
         this.activeActor = ready;
         this.pausedForInput = true;
@@ -313,8 +334,52 @@ export class BattleSystem {
     }
   }
 
-  spawnText(text, x, y, color = "#fff") {
-    this.animEffects.push({ text, x, y, color, timer: 1.05 });
+  triggerShake(intensity = 5, duration = 0.16) {
+    this.shakeIntensity = Math.max(this.shakeIntensity, intensity);
+    this.shakeTime = Math.max(this.shakeTime, duration);
+  }
+
+  spawnVfx(kind, x, y, color = "#fde047", size = 44) {
+    const dur = kind === "ring" ? 0.45 : kind === "burst" ? 0.36 : 0.24;
+    this.vfxList.push({ kind, x, y, color, size, timer: dur, maxTimer: dur });
+  }
+
+  triggerHitFlash(unit, duration = 0.12) {
+    if (unit) unit.hitFlashTimer = duration;
+  }
+
+  triggerLunge(unit, duration = 0.24) {
+    if (!unit) return;
+    unit.lungeTimer = duration;
+    unit.lungeMax = duration;
+    unit.lungeDir = unit.side === "party" ? 1 : -1;
+  }
+
+  getElementVfxColor(element) {
+    if (!element) return "#7dd3fc";
+    if (element.includes("fire")) return "#fb923c";
+    if (element.includes("ice")) return "#67e8f9";
+    if (element.includes("lightning")) return "#fde047";
+    if (element.includes("light")) return "#fef08a";
+    if (element.includes("dark")) return "#c084fc";
+    if (element.includes("heal")) return "#4ade80";
+    return "#f8fafc";
+  }
+
+  spawnText(text, x, y, color = "#f8fafc", opts = {}) {
+    const maxTimer = opts.duration ?? 1.05;
+    this.animEffects.push({
+      text,
+      x,
+      y,
+      color,
+      timer: maxTimer,
+      maxTimer,
+      scale: opts.scale ?? 1.0,
+      isCrit: Boolean(opts.isCrit),
+      vy: opts.vy ?? (opts.isCrit ? -92 : -64),
+      gravity: opts.gravity ?? 125
+    });
   }
 
   getUnitCoords(unit) {
@@ -366,9 +431,16 @@ export class BattleSystem {
     const rageRes = addRageOnDamage(target, boostedDmg);
     target.lb = target.rage;
     const c = this.getUnitCoords(target);
-    this.spawnText(`-${dmg}${label}`, c.x, c.y - 36, "#ff7d88");
+    this.triggerHitFlash(target, 0.14);
+    this.spawnVfx(label === "!!" ? "ring" : "slash", c.x, c.y, label === "!!" ? "#c084fc" : "#ff6b81", label === "!!" ? 64 : 38);
+    if (label === "!!") {
+      this.triggerShake(10, 0.30);
+    } else if (label === "!") {
+      this.triggerShake(5, 0.16);
+    }
+    this.spawnText(`-${dmg}${label}`, c.x, c.y - 36, label === "!!" ? "#fde047" : "#ff6b81", { isCrit: label === "!!", scale: label === "!!" ? 1.45 : 1.05 });
     if (rageRes.ready) {
-      this.spawnText("LIMIT READY!", c.x, c.y - 58, "#fde047");
+      this.spawnText("LIMIT READY!", c.x, c.y - 58, "#fde047", { scale: 1.2, isCrit: true });
       audio.playSfx("rage_ready");
     }
     return dmg;
@@ -391,6 +463,7 @@ export class BattleSystem {
    */
   executeEnemyAI(enemy) {
     enemy.atb = 0;
+    this.triggerLunge(enemy, 0.24);
     const living = this.getLivingParty();
     if (!living.length) return this.checkOutcome();
 
@@ -578,7 +651,9 @@ export class BattleSystem {
 
     if (cmd === "attack") {
       const target = this.getSelectedEnemy();
-      const dmg = this.calcDamage(actor.atk, target.def, actor.position === "back_dragon" ? 0.95 : 1.05, target, "party");
+      const isCrit = Math.random() < 0.16;
+      const baseDmg = this.calcDamage(actor.atk, target.def, actor.position === "back_dragon" ? 0.95 : 1.05, target, "party");
+      const dmg = isCrit ? Math.round(baseDmg * 1.45) : baseDmg;
       target.hp = Math.max(0, target.hp - dmg);
       actor.rage = Math.min(actor.maxRage || 100, (actor.rage ?? actor.lb ?? 0) + Math.round(12 * (actor.rage_gain_mult || 1)));
       actor.lb = actor.rage;
@@ -587,9 +662,13 @@ export class BattleSystem {
         audio.playSfx("rage_ready");
       }
       audio.playSfx("attack_slash");
+      this.triggerLunge(actor, 0.24);
+      this.triggerHitFlash(target, 0.13);
       const c = this.getUnitCoords(target);
-      this.spawnText(`-${dmg}`, c.x, c.y - 40, "#ffd97d");
-      this.onBanner(`${actor.name} โจมตี ${target.name} -${dmg}`);
+      this.spawnVfx("slash", c.x, c.y, isCrit ? "#fde047" : "#f8fafc", isCrit ? 58 : 42);
+      this.triggerShake(isCrit ? 5.5 : 2, isCrit ? 0.16 : 0.08);
+      this.spawnText(isCrit ? `-${dmg} CRIT!` : `-${dmg}`, c.x, c.y - 40, isCrit ? "#fde047" : "#f8fafc", { isCrit, scale: isCrit ? 1.45 : 1.05 });
+      this.onBanner(`${actor.name} โจมตี ${target.name} -${dmg}${isCrit ? " (CRIT!)" : ""}`);
     } else if (cmd === "skill" || cmd === "tech") {
       const skill = payload;
       if (!skill) return false;
@@ -598,6 +677,8 @@ export class BattleSystem {
         consumeLimitBreak(actor);
         actor.lb = 0;
         audio.playSfx("limit_break");
+        this.triggerLunge(actor, 0.30);
+        this.triggerShake(10, 0.32);
         if (skill.type === "damage_all") {
           for (const t of livingEnemies) {
             if (t.enraged) {
@@ -606,8 +687,10 @@ export class BattleSystem {
             }
             const dmg = this.calcDamage(Math.max(actor.atk, actor.mag), t.def, skill.power_multiplier || 4.2, t, "party");
             t.hp = Math.max(0, t.hp - dmg);
+            this.triggerHitFlash(t, 0.18);
             const c = this.getUnitCoords(t);
-            this.spawnText(`-${dmg} LIMIT!`, c.x, c.y - 48, "#fde047");
+            this.spawnVfx("ring", c.x, c.y, "#fde047", 72);
+            this.spawnText(`-${dmg} LIMIT!`, c.x, c.y - 48, "#fde047", { isCrit: true, scale: 1.5 });
           }
           this.onBanner(`★ ${actor.name} ปลดปล่อย [${skill.name_th}] ล้างบัฟศัตรูทั้งหมด!`);
         } else if (skill.type === "damage_single") {
@@ -615,8 +698,10 @@ export class BattleSystem {
           if (t) {
             const dmg = this.calcDamage(Math.max(actor.atk, actor.mag), t.def, skill.power_multiplier || skill.power || 4.5, t, "party");
             t.hp = Math.max(0, t.hp - dmg);
+            this.triggerHitFlash(t, 0.18);
             const c = this.getUnitCoords(t);
-            this.spawnText(`-${dmg} LIMIT!`, c.x, c.y - 48, "#fde047");
+            this.spawnVfx("ring", c.x, c.y, "#fde047", 78);
+            this.spawnText(`-${dmg} LIMIT!`, c.x, c.y - 48, "#fde047", { isCrit: true, scale: 1.5 });
           }
           this.onBanner(`★ ${actor.name} ปลดปล่อย [${skill.name_th}]!`);
         } else if (skill.type === "party_support") {
@@ -625,7 +710,8 @@ export class BattleSystem {
             p.hp = p.maxHp;
             p.status = null;
             const c = this.getUnitCoords(p);
-            this.spawnText("MAX HP + SHIELD 50%!", c.x, c.y - 40, "#5eeea0");
+            this.spawnVfx("ring", c.x, c.y, "#4ade80", 60);
+            this.spawnText("MAX HP + SHIELD 50%!", c.x, c.y - 40, "#4ade80", { isCrit: true, scale: 1.15 });
           }
           this.onBanner(`★ ${actor.name} ปลดปล่อย [${skill.name_th}] ฟื้น 100% + เกราะ 50% (2 เทิร์น)!`);
         }
@@ -724,6 +810,9 @@ export class BattleSystem {
       } else {
         const atkStat = skill.type === "dragon" || skill.type === "magic" ? actor.mag : Math.max(actor.atk, actor.mag);
         const targets = skill.target === "all_enemies" ? livingEnemies : [this.getSelectedEnemy()];
+        const vfxCol = this.getElementVfxColor(skill.element);
+        const isBig = skill.type === "dual_tech" || skill.type === "triple_tech";
+        this.triggerLunge(actor, 0.26);
         let hitWeak = false;
         let totalDealt = 0;
         for (const t of targets) {
@@ -733,6 +822,7 @@ export class BattleSystem {
           const dmg = this.calcDamage(atkStat, t.def, mult, t, "party");
           t.hp = Math.max(0, t.hp - dmg);
           totalDealt += dmg;
+          this.triggerHitFlash(t, 0.14);
           if (skill.effect === "def_down_2turns") {
             t.defDownTurns = 2;
             const dc = this.getUnitCoords(t);
@@ -743,13 +833,22 @@ export class BattleSystem {
             this.spawnText("DEF/MAG↓", dc.x, dc.y - 62, "#c084fc");
           }
           const c = this.getUnitCoords(t);
-          this.spawnText(isWeak ? `-${dmg} WEAK!` : `-${dmg}`, c.x, c.y - 42, isWeak ? "#fde047" : (skill.type === "triple_tech" ? "#fde047" : "#7dd3fc"));
+          this.spawnVfx(isBig ? "ring" : (skill.type === "magic" || skill.type === "dragon" ? "burst" : "slash"), c.x, c.y, isWeak ? "#fde047" : vfxCol, isBig ? 68 : 48);
+          this.spawnText(
+            isWeak ? `-${dmg} WEAK!` : `-${dmg}`,
+            c.x,
+            c.y - 42,
+            isWeak ? "#fde047" : (skill.type === "triple_tech" ? "#fde047" : "#7dd3fc"),
+            { isCrit: isWeak || isBig, scale: isWeak || isBig ? 1.38 : 1.08 }
+          );
         }
+        this.triggerShake(isBig ? 8 : (hitWeak ? 5 : 2.5), isBig ? 0.24 : (hitWeak ? 0.16 : 0.10));
         if (skill.type === "drain" && totalDealt > 0) {
           const siphon = Math.max(1, Math.round(totalDealt * 0.5));
           actor.hp = Math.min(actor.maxHp, actor.hp + siphon);
           const ac = this.getUnitCoords(actor);
-          this.spawnText(`+${siphon}`, ac.x, ac.y - 36, "#5eeea0");
+          this.spawnVfx("burst", ac.x, ac.y, "#4ade80", 36);
+          this.spawnText(`+${siphon}`, ac.x, ac.y - 36, "#4ade80", { scale: 1.1 });
         }
         audio.playSfx(hitWeak ? "weakness_hit" : "magic_cast");
         this.onBanner(`${actor.name} ใช้ ${skill.name}${hitWeak ? " (ติดจุดอ่อน 1.5x!)" : "!"}`);

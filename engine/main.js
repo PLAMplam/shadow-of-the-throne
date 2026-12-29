@@ -1164,6 +1164,13 @@ function getBattleBg(zoneId) {
 
 function renderBattle() {
   const map = state.mapLoader.currentMap;
+  ctx.save();
+  if (state.battle.shakeTime > 0) {
+    const mag = state.battle.shakeIntensity * Math.min(1, state.battle.shakeTime * 6);
+    const sx = (Math.random() - 0.5) * 2 * mag;
+    const sy = (Math.random() - 0.5) * 2 * mag;
+    ctx.translate(sx, sy);
+  }
   const bgImg = getBattleBg(map?.id);
   if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
     const scale = Math.max(canvas.width / bgImg.naturalWidth, canvas.height / bgImg.naturalHeight);
@@ -1200,9 +1207,16 @@ function renderBattle() {
     ctx.fillText(shieldActive ? "เกราะปีกเพลิง ACTIVE!" : "Backline Guardian", 145, 152);
   }
 
+  const getLungeOffset = (unit) => {
+    if (!unit?.lungeTimer || !unit?.lungeMax) return 0;
+    const prog = 1 - unit.lungeTimer / unit.lungeMax;
+    return Math.sin(prog * Math.PI) * 28 * (unit.lungeDir || 1);
+  };
+
   // Party units (crisp pixel-art sprites with imageSmoothingEnabled = false)
   for (const p of state.battle.party) {
-    const c = state.battle.getUnitCoords(p);
+    const baseC = state.battle.getUnitCoords(p);
+    const c = { x: baseC.x + getLungeOffset(p), y: baseC.y };
     const active = p === state.battle.activeActor;
     const isDragon = p.position === "back_dragon";
     const useLate = state.level >= 25 || (p.id === "infernus" && state.level >= 15);
@@ -1232,7 +1246,9 @@ function renderBattle() {
       ctx.fill();
 
       ctx.imageSmoothingEnabled = false;
+      if (p.hitFlashTimer > 0) ctx.filter = "brightness(2.8) contrast(1.4)";
       ctx.drawImage(spriteImg, Math.round(c.x - dw / 2), Math.round(c.y - dh / 2 + bob), dw, dh);
+      ctx.filter = "none";
       ctx.fillStyle = "#fff";
       ctx.font = "bold 12px sans-serif";
       ctx.textAlign = "center";
@@ -1263,7 +1279,7 @@ function renderBattle() {
         ctx.fill();
         ctx.stroke();
       }
-      ctx.fillStyle = p.color || "#d4af6a";
+      ctx.fillStyle = p.hitFlashTimer > 0 ? "#ffffff" : (p.color || "#d4af6a");
       ctx.beginPath();
       ctx.arc(c.x, c.y, isDragon ? 36 : 26, 0, Math.PI * 2);
       ctx.fill();
@@ -1281,7 +1297,8 @@ function renderBattle() {
   // Enemies with enemy_tier badge and crisp pixel-art sprites
   for (const e of state.battle.enemies) {
     if (e.hp <= 0) continue;
-    const c = state.battle.getUnitCoords(e);
+    const baseC = state.battle.getUnitCoords(e);
+    const c = { x: baseC.x + getLungeOffset(e), y: baseC.y };
     const isBoss = e.category === "boss" || ["midboss", "quest_boss", "bounty_boss", "storyboss", "superboss"].includes(e.enemy_tier);
     const r = isBoss ? 52 : 34;
     const spriteImg = loadSprite(getUnitSpritePath(e));
@@ -1309,10 +1326,12 @@ function renderBattle() {
       const bob = Math.sin(state.time * 3 + c.x) * 2;
       ctx.save();
       ctx.imageSmoothingEnabled = false;
+      if (e.hitFlashTimer > 0) ctx.filter = "brightness(2.8) contrast(1.4)";
       ctx.drawImage(spriteImg, Math.round(c.x - dw / 2), Math.round(c.y - dh / 2 + bob), dw, dh);
+      ctx.filter = "none";
       ctx.restore();
     } else {
-      ctx.fillStyle = e.color || "#e85d68";
+      ctx.fillStyle = e.hitFlashTimer > 0 ? "#ffffff" : (e.color || "#e85d68");
       ctx.beginPath();
       ctx.roundRect(c.x - r, c.y - r, r * 2, r * 2, 16);
       ctx.fill();
@@ -1353,15 +1372,77 @@ function renderBattle() {
     ctx.fillText(`[${e.enemy_tier}]`, c.x, c.y + r + 38);
   }
 
+  // Procedural VFX (slash / burst / ring)
+  for (const v of state.battle.vfxList || []) {
+    const t = 1 - v.timer / Math.max(0.01, v.maxTimer);
+    const alpha = Math.max(0, 1 - t);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (v.kind === "slash") {
+      const len = v.size * (0.65 + t * 0.65);
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 6 * (1 - t * 0.6);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(v.x - len * 0.7, v.y + len * 0.55);
+      ctx.lineTo(v.x + len * 0.7, v.y - len * 0.55);
+      ctx.stroke();
+      ctx.strokeStyle = v.color;
+      ctx.lineWidth = 3 * (1 - t * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(v.x - len * 0.45, v.y - len * 0.65);
+      ctx.lineTo(v.x + len * 0.45, v.y + len * 0.65);
+      ctx.stroke();
+    } else if (v.kind === "burst") {
+      const rad = v.size * (0.25 + t * 0.95);
+      ctx.fillStyle = v.color;
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4 + t * 0.6;
+        const px = v.x + Math.cos(ang) * rad;
+        const py = v.y + Math.sin(ang) * rad;
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(1.5, 6 * (1 - t)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = v.color;
+      ctx.lineWidth = 3 * (1 - t);
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, rad * 0.65, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (v.kind === "ring") {
+      const rad = v.size * (0.2 + t * 1.15);
+      ctx.strokeStyle = v.color;
+      ctx.lineWidth = 7 * (1 - t * 0.7);
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2.5 * (1 - t * 0.7);
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, rad * 0.75, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Styled floating damage / heal numbers
   for (const fx of state.battle.animEffects) {
-    ctx.fillStyle = fx.color;
-    ctx.font = "bold 22px sans-serif";
+    const ratio = fx.maxTimer ? fx.timer / fx.maxTimer : 1;
+    const scale = fx.scale || 1.0;
+    const fontSize = Math.round(22 * scale);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, ratio * 1.6));
+    ctx.font = `900 ${fontSize}px sans-serif`;
     ctx.textAlign = "center";
     ctx.strokeStyle = "#000";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = fx.isCrit ? 5 : 4;
+    ctx.lineJoin = "round";
     ctx.strokeText(fx.text, fx.x, fx.y);
+    ctx.fillStyle = fx.color;
     ctx.fillText(fx.text, fx.x, fx.y);
+    ctx.restore();
   }
+  ctx.restore();
 }
 
 function render() {
