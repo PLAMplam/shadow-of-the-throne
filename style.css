@@ -604,3 +604,120 @@ kbd {
     grid-template-columns: 115px 1fr 1fr 64px;
   }
 }
+
+/* Batch F1: Party Formation & Roster Switcher */
+.party-modal-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.party-summary {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(212, 175, 106, 0.1);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.party-summary strong {
+  color: var(--gold-bright);
+}
+
+.party-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 0.05em;
+  margin-top: 4px;
+}
+
+.party-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.party-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(18, 23, 35, 0.85);
+  border: 1px solid var(--border);
+}
+
+.party-card.is-active {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 106, 0.11);
+}
+
+.party-card.is-locked {
+  opacity: 0.72;
+}
+
+.party-portrait {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 8px;
+  background: rgba(8, 12, 20, 0.9);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.party-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.party-portrait.is-placeholder {
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.55);
+  background: rgba(30, 41, 59, 0.65);
+}
+
+.party-placeholder-init {
+  font-size: 16px;
+  font-weight: 800;
+  color: #cbd5e1;
+  line-height: 1.1;
+}
+
+.party-placeholder-tag {
+  font-size: 8px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.party-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.party-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.party-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+

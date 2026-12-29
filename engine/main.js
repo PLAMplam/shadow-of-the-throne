@@ -553,48 +553,206 @@ function openInventoryModal() {
   ui.openModal("คลังไอเทม & อุปกรณ์", wrap);
 }
 
+const READY_PORTRAIT_IDS = new Set(["hero", "elena", "seth", "bark", "luna", "raven", "vera", "infernus"]);
+
+function createPortraitBadge(p) {
+  const box = document.createElement("div");
+  box.className = "party-portrait";
+  const useLate = state.level >= 25 || (p.id === "infernus" && state.level >= 15);
+  const initials = (p.name || p.id).slice(0, 2).toUpperCase();
+
+  const showPlaceholder = () => {
+    box.innerHTML = "";
+    box.classList.add("is-placeholder");
+    const init = document.createElement("span");
+    init.className = "party-placeholder-init";
+    init.textContent = initials;
+    const tag = document.createElement("span");
+    tag.className = "party-placeholder-tag";
+    tag.textContent = "รอสไปรต์";
+    box.appendChild(init);
+    box.appendChild(tag);
+  };
+
+  if (!READY_PORTRAIT_IDS.has(p.id)) {
+    showPlaceholder();
+    return box;
+  }
+
+  const src = getUnitSpritePath(p, useLate);
+  if (!src) {
+    showPlaceholder();
+    return box;
+  }
+
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = p.name;
+  img.onerror = showPlaceholder;
+  box.appendChild(img);
+  return box;
+}
+
 function openPartyModal() {
   const wrap = document.createElement("div");
-  wrap.style.display = "flex";
-  wrap.style.flexDirection = "column";
-  wrap.style.gap = "8px";
-  for (const p of state.partyRoster) {
-    const active = state.activePartyIds.includes(p.id);
+  wrap.className = "party-modal-wrap";
+
+  const getFrontIds = () =>
+    state.activePartyIds.filter((id) => {
+      const m = state.partyRoster.find((x) => x.id === id);
+      return m && m.position !== "back_dragon";
+    });
+
+  const getBackIds = () =>
+    state.activePartyIds.filter((id) => {
+      const m = state.partyRoster.find((x) => x.id === id);
+      return m && m.position === "back_dragon";
+    });
+
+  const frontIds = getFrontIds();
+  const backIds = getBackIds();
+
+  const summary = document.createElement("div");
+  summary.className = "party-summary";
+  summary.innerHTML = `
+    <span>แนวหน้า: <strong>${frontIds.length}/3</strong></span>
+    <span>แนวหลัง (Backline Guardian): <strong>${backIds.length}/1</strong></span>
+    <span class="muted">รวม ${state.activePartyIds.length}/4 คน</span>
+  `;
+  wrap.appendChild(summary);
+
+  const buildCard = (p, isActive) => {
     const isDragon = p.position === "back_dragon";
-    const row = document.createElement("div");
-    row.className = "list-item";
-    row.innerHTML = `
-      <div>
+    const card = document.createElement("div");
+    card.className = `party-card${isActive ? " is-active" : ""}${!p.unlocked ? " is-locked" : ""}`;
+    card.appendChild(createPortraitBadge(p));
+
+    const meta = document.createElement("div");
+    meta.className = "party-meta";
+    const roleTag = isDragon ? "Backline Guardian" : "Frontline";
+    meta.innerHTML = `
+      <div class="party-name-row">
         <strong>${p.name}</strong>
-        <span class="badge ${isDragon ? "dragon" : ""}">${isDragon ? "Backline Guardian" : "Frontline"}</span>
+        <span class="badge ${isDragon ? "dragon" : ""}">${roleTag}</span>
         <span class="badge">${p.tier}</span>
-        <div class="desc">${p.role} • Lv.${p.level} • HP ${p.hp}/${p.maxHp} • MP ${p.mp}/${p.maxMp}</div>
-      </div>`;
+      </div>
+      <div class="desc">${p.role} • Lv.${p.level} • HP ${p.hp}/${p.maxHp} • MP ${p.mp}/${p.maxMp}</div>
+    `;
+    card.appendChild(meta);
+
+    const actions = document.createElement("div");
+    actions.className = "party-actions";
+
+    if (isActive && !isDragon) {
+      const fIdx = frontIds.indexOf(p.id);
+      const upBtn = document.createElement("button");
+      upBtn.className = "small btn-ghost";
+      upBtn.textContent = "▲";
+      upBtn.title = "เลื่อนขึ้น";
+      upBtn.disabled = fIdx <= 0;
+      upBtn.onclick = () => {
+        const targetId = frontIds[fIdx - 1];
+        const a = state.activePartyIds.indexOf(p.id);
+        const b = state.activePartyIds.indexOf(targetId);
+        [state.activePartyIds[a], state.activePartyIds[b]] = [state.activePartyIds[b], state.activePartyIds[a]];
+        audio.playSfx("menu_move");
+        openPartyModal();
+      };
+
+      const dnBtn = document.createElement("button");
+      dnBtn.className = "small btn-ghost";
+      dnBtn.textContent = "▼";
+      dnBtn.title = "เลื่อนลง";
+      dnBtn.disabled = fIdx < 0 || fIdx >= frontIds.length - 1;
+      dnBtn.onclick = () => {
+        const targetId = frontIds[fIdx + 1];
+        const a = state.activePartyIds.indexOf(p.id);
+        const b = state.activePartyIds.indexOf(targetId);
+        [state.activePartyIds[a], state.activePartyIds[b]] = [state.activePartyIds[b], state.activePartyIds[a]];
+        audio.playSfx("menu_move");
+        openPartyModal();
+      };
+
+      actions.appendChild(upBtn);
+      actions.appendChild(dnBtn);
+    }
+
     const btn = document.createElement("button");
-    btn.className = active ? "small btn-primary" : "small";
+    btn.className = isActive ? "small btn-primary" : "small";
     if (!p.unlocked) {
       btn.textContent = p.id === "infernus" ? "ปลดล็อกใน Act 4" : "ยังไม่ปลดล็อก";
       btn.disabled = true;
-    } else if (p.lockedBackline) {
-      btn.textContent = active ? "ประจำแนวหลัง" : "นำเข้าแนวหลัง";
-      btn.disabled = false;
+    } else if (isActive) {
+      btn.textContent = isDragon ? "พักจากแนวหลัง" : "พัก";
     } else {
-      btn.textContent = active ? "อยู่ในทีม" : "นำเข้าทีม";
-      btn.disabled = false;
+      btn.textContent = isDragon ? "นำเข้าแนวหลัง" : "นำเข้าทีม";
     }
+
     btn.onclick = () => {
-      if (active) {
-        if (state.activePartyIds.length <= 2) return ui.toast("ต้องมีสมาชิกแนวหน้าอย่างน้อย 1 คน");
+      if (!p.unlocked) return;
+      const curFront = getFrontIds();
+      const curBack = getBackIds();
+      if (isActive) {
+        if (!isDragon && curFront.length <= 1) {
+          audio.playSfx("menu_cancel");
+          return ui.toast("ต้องมีสมาชิกแนวหน้าอย่างน้อย 1 คน");
+        }
         state.activePartyIds = state.activePartyIds.filter((id) => id !== p.id);
+        audio.playSfx("menu_cancel");
       } else {
-        if (state.activePartyIds.length >= 4) return ui.toast("จัดทีมได้สูงสุด 4 คน (หน้า 3 / หลัง 1)");
+        if (isDragon) {
+          if (curBack.length >= 1) {
+            audio.playSfx("menu_cancel");
+            return ui.toast("ช่อง Backline Guardian ใส่ได้สูงสุด 1 ตัว");
+          }
+        } else {
+          if (curFront.length >= 3) {
+            audio.playSfx("menu_cancel");
+            return ui.toast("แนวหน้าจัดได้สูงสุด 3 คน (พักสมาชิกเดิมก่อน)");
+          }
+        }
+        if (state.activePartyIds.length >= 4) {
+          audio.playSfx("menu_cancel");
+          return ui.toast("จัดทีมได้สูงสุด 4 คน (หน้า 3 / หลัง 1)");
+        }
         state.activePartyIds.push(p.id);
+        audio.playSfx("menu_confirm");
       }
       openPartyModal();
     };
-    row.appendChild(btn);
-    wrap.appendChild(row);
+
+    actions.appendChild(btn);
+    card.appendChild(actions);
+    return card;
+  };
+
+  const activeTitle = document.createElement("div");
+  activeTitle.className = "party-section-title";
+  activeTitle.textContent = "ทีมลงสู้ปัจจุบัน (Active Squad)";
+  wrap.appendChild(activeTitle);
+
+  const activeList = document.createElement("div");
+  activeList.className = "party-list";
+  const orderedActive = state.activePartyIds
+    .map((id) => state.partyRoster.find((p) => p.id === id))
+    .filter(Boolean);
+  for (const p of orderedActive) activeList.appendChild(buildCard(p, true));
+  wrap.appendChild(activeList);
+
+  const benchTitle = document.createElement("div");
+  benchTitle.className = "party-section-title";
+  benchTitle.textContent = "ตัวสำรอง & สมาชิกลับ (Bench / Roster)";
+  wrap.appendChild(benchTitle);
+
+  const benchList = document.createElement("div");
+  benchList.className = "party-list";
+  for (const p of state.partyRoster) {
+    if (!state.activePartyIds.includes(p.id)) {
+      benchList.appendChild(buildCard(p, false));
+    }
   }
+  wrap.appendChild(benchList);
+
   ui.openModal("จัดทัพปาร์ตี้ (หน้า 3 / หลัง 1 — Infernus Backline Guardian)", wrap);
 }
 
