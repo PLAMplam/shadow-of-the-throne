@@ -445,6 +445,10 @@ function handleBattleEnd(outcome) {
   }
 
   if (outcome.result === "win") {
+    if (!state.defeatedBossIds) state.defeatedBossIds = new Set();
+    for (const be of (state.battle?.enemies || [])) {
+      if (be?.id) state.defeatedBossIds.add(be.id);
+    }
     state.gold += outcome.gold;
     state.exp += outcome.exp;
     if (state.exp >= state.level * 120) {
@@ -756,18 +760,68 @@ function openPartyModal() {
   ui.openModal("จัดทัพปาร์ตี้ (หน้า 3 / หลัง 1 — Infernus Backline Guardian)", wrap);
 }
 
-function openQuestsModal() {
-  const wrap = document.createElement("div");
-  wrap.style.display = "flex";
-  wrap.style.flexDirection = "column";
-  wrap.style.gap = "10px";
+function getQuestStatus(category, q) {
+  if (!state.defeatedBossIds) state.defeatedBossIds = new Set();
+  const currentMap = state.mapLoader?.currentMap;
+  const rawAct = currentMap?.act;
+  const actMatch = typeof rawAct === "string" ? rawAct.match(/(\d+)/) : null;
+  const currentAct = typeof rawAct === "number"
+    ? rawAct
+    : (rawAct === "Post-Game" ? 5 : (actMatch ? Number(actMatch[1]) : 1));
+  const currentZone = currentMap?.id || "";
+  const isNight = state.timeOfDay === "night";
+  const postGameUnlocked = Boolean(state.unlockedModes?.has?.("post_game_spire"));
 
-  const addSectionTitle = (text) => {
-    const h = document.createElement("div");
-    h.style.cssText = "font-size:12px;font-weight:700;color:var(--gold-bright);letter-spacing:0.06em;margin-top:4px;";
-    h.textContent = text;
-    wrap.appendChild(h);
-  };
+  if (category === "main") {
+    if (q.act < currentAct || (q.act === 4 && postGameUnlocked)) return { key: "done", label: "สำเร็จ" };
+    if (q.act === currentAct) return { key: "active", label: "กำลังทำ" };
+    return { key: "todo", label: "ยังไม่เริ่ม" };
+  }
+
+  if (category === "character" || category === "bounty") {
+    if (q.boss_id && state.defeatedBossIds.has(q.boss_id)) return { key: "done", label: "สำเร็จ" };
+    const nightReady = q.time_condition !== "night_only" || isNight;
+    if (q.zone_id === currentZone && nightReady) return { key: "active", label: "กำลังทำ" };
+    if (q.time_condition === "night_only" && isNight) return { key: "active", label: "กำลังทำ" };
+    return { key: "todo", label: "ยังไม่เริ่ม" };
+  }
+
+  if (category === "post") {
+    if (q.boss_id && state.defeatedBossIds.has(q.boss_id)) return { key: "done", label: "สำเร็จ" };
+    if (postGameUnlocked) return { key: "active", label: "กำลังทำ" };
+    return { key: "todo", label: "ยังไม่เริ่ม" };
+  }
+
+  return { key: "todo", label: "ยังไม่เริ่ม" };
+}
+
+function renderQuestRewardChips(q, category) {
+  const chips = [];
+  if (category === "bounty" && q.reward_gold) {
+    chips.push(`${q.reward_gold.toLocaleString()}G`);
+  }
+  const r = q.rewards || {};
+  if (r.gold) chips.push(`${r.gold.toLocaleString()}G`);
+  if (r.exp) chips.push(`+${r.exp.toLocaleString()} EXP`);
+  if (Array.isArray(r.items)) chips.push(...r.items.map((id) => `ไอเทม: ${id}`));
+  if (r.item) chips.push(`ไอเทม: ${r.item}`);
+  if (r.weapon) chips.push(`อาวุธ: ${r.weapon}`);
+  if (r.skill) chips.push(`สกิล: ${r.skill}`);
+  if (r.relic) chips.push(`Relic: ${r.relic}`);
+  if (r.unlock_party) chips.push(`ปลดล็อก: ${r.unlock_party}`);
+  if (r.unlock_mode) chips.push(`โหมด: ${r.unlock_mode}`);
+  if (r.title) chips.push(`ฉายา: ${r.title}`);
+  if (r.unlock_secret) chips.push(`คำใบ้: ${r.unlock_secret}`);
+  if (!chips.length) return "";
+  return `<div class="quest-rewards">${chips.map((c) => `<span class="badge">${c}</span>`).join("")}</div>`;
+}
+
+function openQuestsModal(initialTab = null) {
+  const wrap = document.createElement("div");
+  wrap.className = "quest-modal-wrap";
+
+  if (initialTab) state.activeQuestTab = initialTab;
+  if (!state.activeQuestTab) state.activeQuestTab = "main";
 
   const addBossChallenge = (parent, bossId, label = "ท้าสู้บอส") => {
     if (!bossId) return;
@@ -786,77 +840,124 @@ function openQuestsModal() {
   if (Array.isArray(state.quests)) {
     for (const q of state.quests) {
       const row = document.createElement("div");
-      row.className = "list-item";
-      row.innerHTML = `<div><strong>${q.title}</strong> <span class="badge">${q.type}</span><div class="desc">${q.desc}</div></div><div style="text-align:right"><div class="badge">${q.status}</div><div class="muted" style="margin-top:4px">${q.rewardGold}G</div></div>`;
+      row.className = "quest-card";
+      row.innerHTML = `<div class="quest-main"><strong>${q.title}</strong> <span class="badge">${q.type}</span><div class="desc">${q.desc}</div></div><div class="quest-side"><div class="badge">${q.status}</div><div class="muted">${q.rewardGold}G</div></div>`;
       wrap.appendChild(row);
     }
-  } else {
-    // 1. Main Quests
-    addSectionTitle("เควสหลัก (4 องก์)");
-    for (const q of state.quests.main_quests || []) {
-      const row = document.createElement("div");
-      row.className = "list-item";
-      const obj = (q.objectives || []).map((o) => `• ${o}`).join("<br>");
-      row.innerHTML = `
-        <div>
-          <strong>Act ${q.act}: ${q.title_th}</strong> <span class="badge">Lv.${q.level_req}+</span>
-          <div class="desc" style="line-height:1.5;margin-top:4px">${obj}</div>
-        </div>
-        <div style="text-align:right;white-space:nowrap">
-          <div class="badge">${q.rewards?.gold ?? 0}G</div>
-          <div class="muted" style="margin-top:4px">+${q.rewards?.exp ?? 0} EXP</div>
-        </div>`;
-      wrap.appendChild(row);
-    }
-
-    // 2. Character Quests
-    addSectionTitle("เควสส่วนตัว (Character Quests)");
-    for (const q of state.quests.character_quests || []) {
-      const row = document.createElement("div");
-      row.className = "list-item";
-      row.innerHTML = `
-        <div>
-          <strong>${q.title_th}</strong> <span class="badge">${q.owner}</span>
-          <div class="desc">บอส: ${q.boss_id} • โซน: ${q.zone_id}</div>
-        </div>
-        <div class="quest-actions" style="display:flex;gap:6px;align-items:center"></div>`;
-      addBossChallenge(row.querySelector(".quest-actions"), q.boss_id);
-      wrap.appendChild(row);
-    }
-
-    // 3. Bounty Hunts
-    addSectionTitle("ล่าค่าหัว (Bounty Hunts)");
-    for (const b of state.quests.bounty_hunts || []) {
-      const row = document.createElement("div");
-      row.className = "list-item";
-      const nightTag = b.time_condition === "night_only" ? `<span class="badge dragon">☾ กลางคืน</span>` : "";
-      row.innerHTML = `
-        <div>
-          <strong>Rank ${b.rank}: ${b.boss_id}</strong> ${nightTag}
-          <div class="desc">รางวัล: ${b.reward_gold.toLocaleString()}G • โซน: ${b.zone_id}</div>
-        </div>
-        <div class="quest-actions" style="display:flex;gap:6px;align-items:center"></div>`;
-      addBossChallenge(row.querySelector(".quest-actions"), b.boss_id, "ออกล่า");
-      wrap.appendChild(row);
-    }
-
-    // 4. Post-Game
-    addSectionTitle("Post-Game");
-    for (const p of state.quests.post_game || []) {
-      const row = document.createElement("div");
-      row.className = "list-item";
-      row.innerHTML = `
-        <div>
-          <strong>${p.title_th}</strong> <span class="badge">post_game</span>
-          <div class="desc">บอส: ${p.boss_id} • กติกา: ${p.party_rule}</div>
-        </div>
-        <div class="quest-actions" style="display:flex;gap:6px;align-items:center"></div>`;
-      addBossChallenge(row.querySelector(".quest-actions"), p.boss_id, "ท้าทาย 100F");
-      wrap.appendChild(row);
-    }
+    ui.openModal("บันทึกเควส", wrap);
+    return;
   }
 
-  ui.openModal("บันทึกเควส (4 องก์ / ส่วนตัว / ล่าค่าหัว / Post-Game)", wrap);
+  const tabs = [
+    { key: "main", label: "เควสหลัก", items: state.quests.main_quests || [] },
+    { key: "character", label: "เควสส่วนตัว", items: state.quests.character_quests || [] },
+    { key: "bounty", label: "Bounty Hunt", items: state.quests.bounty_hunts || [] },
+    { key: "post", label: "Post-Game", items: state.quests.post_game || [] }
+  ];
+
+  const allStatuses = [];
+  for (const t of tabs) {
+    for (const q of t.items) allStatuses.push(getQuestStatus(t.key, q).key);
+  }
+  const doneCount = allStatuses.filter((s) => s === "done").length;
+  const activeCount = allStatuses.filter((s) => s === "active").length;
+
+  const summary = document.createElement("div");
+  summary.className = "quest-summary";
+  summary.innerHTML = `
+    <span>ทั้งหมด: <strong>${allStatuses.length}</strong></span>
+    <span>กำลังทำ: <strong class="qs-active">${activeCount}</strong></span>
+    <span>สำเร็จ: <strong class="qs-done">${doneCount}</strong></span>
+    <span class="muted">โซนปัจจุบัน: ${state.mapLoader?.currentMap?.id || "-"} (${state.timeOfDay === "night" ? "☾ กลางคืน" : "☀ กลางวัน"})</span>
+  `;
+  wrap.appendChild(summary);
+
+  const tabBar = document.createElement("div");
+  tabBar.className = "quest-tabs";
+  for (const t of tabs) {
+    const b = document.createElement("button");
+    b.className = `quest-tab${state.activeQuestTab === t.key ? " is-active" : ""}`;
+    b.textContent = `${t.label} (${t.items.length})`;
+    b.onclick = () => {
+      audio.playSfx("menu_move");
+      openQuestsModal(t.key);
+    };
+    tabBar.appendChild(b);
+  }
+  wrap.appendChild(tabBar);
+
+  const list = document.createElement("div");
+  list.className = "quest-list";
+  const currentTab = tabs.find((t) => t.key === state.activeQuestTab) || tabs[0];
+
+  for (const q of currentTab.items) {
+    const st = getQuestStatus(currentTab.key, q);
+    const card = document.createElement("div");
+    card.className = `quest-card is-${st.key}`;
+
+    const badgeHtml = `<span class="quest-status-badge is-${st.key}">${st.label}</span>`;
+    const rewardsHtml = renderQuestRewardChips(q, currentTab.key);
+
+    if (currentTab.key === "main") {
+      const obj = (q.objectives || []).map((o) => `• ${o}`).join("<br>");
+      card.innerHTML = `
+        <div class="quest-main">
+          <div class="quest-title-row">
+            <strong>Act ${q.act}: ${q.title_th}</strong>
+            <span class="badge">Lv.${q.level_req}+</span>
+            <span class="badge">${q.zone_id}</span>
+          </div>
+          <div class="desc" style="line-height:1.5;margin-top:4px">${obj}</div>
+          ${rewardsHtml}
+        </div>
+        <div class="quest-side">${badgeHtml}</div>`;
+    } else if (currentTab.key === "character") {
+      card.innerHTML = `
+        <div class="quest-main">
+          <div class="quest-title-row">
+            <strong>${q.title_th}</strong>
+            <span class="badge">${q.owner}</span>
+            <span class="badge">${q.zone_id}</span>
+          </div>
+          <div class="desc">บอส: ${q.boss_id}</div>
+          ${rewardsHtml}
+        </div>
+        <div class="quest-side">${badgeHtml}<div class="quest-actions"></div></div>`;
+      addBossChallenge(card.querySelector(".quest-actions"), q.boss_id, "ท้าสู้บอส");
+    } else if (currentTab.key === "bounty") {
+      const nightTag = q.time_condition === "night_only" ? `<span class="badge dragon">☾ กลางคืน</span>` : "";
+      card.innerHTML = `
+        <div class="quest-main">
+          <div class="quest-title-row">
+            <strong>Rank ${q.rank}: ${q.boss_id}</strong>
+            ${nightTag}
+            <span class="badge">${q.zone_id}</span>
+          </div>
+          <div class="desc">ล่าค่าหัวระดับ Rank ${q.rank}${q.time_condition === "night_only" ? " • ปรากฏตัวเฉพาะกลางคืน" : ""}</div>
+          ${rewardsHtml}
+        </div>
+        <div class="quest-side">${badgeHtml}<div class="quest-actions"></div></div>`;
+      addBossChallenge(card.querySelector(".quest-actions"), q.boss_id, "ออกล่า");
+    } else {
+      card.innerHTML = `
+        <div class="quest-main">
+          <div class="quest-title-row">
+            <strong>${q.title_th}</strong>
+            <span class="badge">post_game</span>
+            <span class="badge">${q.zone_id}</span>
+          </div>
+          <div class="desc">บอส: ${q.boss_id} • กติกา: ${q.party_rule}</div>
+          ${rewardsHtml}
+        </div>
+        <div class="quest-side">${badgeHtml}<div class="quest-actions"></div></div>`;
+      addBossChallenge(card.querySelector(".quest-actions"), q.boss_id, "ท้าทาย 100F");
+    }
+
+    list.appendChild(card);
+  }
+
+  wrap.appendChild(list);
+  ui.openModal("บันทึกเควส & ล่าค่าหัว (Quest Tracker)", wrap);
 }
 
 async function openZoneModal() {
