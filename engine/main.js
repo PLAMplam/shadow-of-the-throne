@@ -1152,14 +1152,37 @@ function renderExplore() {
   ctx.fillText("Hero", px, py + 4);
 }
 
+const bgCache = new Map();
+function getBattleBg(zoneId) {
+  if (!zoneId) return null;
+  if (bgCache.has(zoneId)) return bgCache.get(zoneId);
+  const img = new Image();
+  img.src = `./assets/maps/bg_${zoneId}.png`;
+  bgCache.set(zoneId, img);
+  return img;
+}
+
 function renderBattle() {
   const map = state.mapLoader.currentMap;
-  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  grad.addColorStop(0, state.timeOfDay === "night" ? "#0b1024" : (map?.palette.accent || "#111722"));
-  grad.addColorStop(0.55, map?.palette.wall || "#232a3a");
-  grad.addColorStop(1, "#0d1118");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const bgImg = getBattleBg(map?.id);
+  if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+    const scale = Math.max(canvas.width / bgImg.naturalWidth, canvas.height / bgImg.naturalHeight);
+    const dw = bgImg.naturalWidth * scale;
+    const dh = bgImg.naturalHeight * scale;
+    const dx = (canvas.width - dw) / 2;
+    const dy = (canvas.height - dh) / 2;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(bgImg, dx, dy, dw, dh);
+    ctx.fillStyle = state.timeOfDay === "night" ? "rgba(8, 12, 28, 0.36)" : "rgba(0, 0, 0, 0.22)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  } else {
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    grad.addColorStop(0, state.timeOfDay === "night" ? "#0b1024" : (map?.palette.accent || "#111722"));
+    grad.addColorStop(0.55, map?.palette.wall || "#232a3a");
+    grad.addColorStop(1, "#0d1118");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
 
   // Backline Dragon Guardian wings aura (only shown once Infernus joins in Act 4)
   if (state.battle.party.some((p) => p.position === "back_dragon")) {

@@ -141,3 +141,14 @@
 | 3 | `first_paladin` | อัศวินปฐมกาล (The First Paladin) | `superboss` | `zone6_spire_100f` | 92 | `assets/sprites/bosses/first_paladin.png` | [ ] |
 | 4 | `omega_prime` | โอเมก้า-ไพรม์ (Omega-Prime) | `superboss` | `zone6_spire_100f` | 95 | `assets/sprites/bosses/omega_prime.png` | [ ] |
 | 5 | `nosferatu` | นอสเฟอราตู (Nosferatu) | `superboss` | `zone6_spire_100f` | 96 | `assets/sprites/bosses/nosferatu.png` | [ ] |
+
+## 6. Battle Backgrounds (6 Zones)
+| # | Zone ID | File | Size | Style | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `zone1_castle_woods` | `assets/maps/bg_zone1_castle_woods.png` | 640×360 | Procedural 16-bit Pixel Art (Bayer Dither) | [x] Ready |
+| 2 | `zone2_mines_ice` | `assets/maps/bg_zone2_mines_ice.png` | 640×360 | Procedural 16-bit Pixel Art (Bayer Dither) | [x] Ready |
+| 3 | `zone3_sky_seals` | `assets/maps/bg_zone3_sky_seals.png` | 640×360 | Procedural 16-bit Pixel Art (Bayer Dither) | [x] Ready |
+| 4 | `zone4_sea_ruins` | `assets/maps/bg_zone4_sea_ruins.png` | 640×360 | Procedural 16-bit Pixel Art (Bayer Dither) | [x] Ready |
+| 5 | `zone5_volcano_ruin` | `assets/maps/bg_zone5_volcano_ruin.png` | 640×360 | Procedural 16-bit Pixel Art (Bayer Dither) | [x] Ready |
+| 6 | `zone6_spire_100f` | `assets/maps/bg_zone6_spire_100f.png` | 640×360 | Procedural 16-bit Pixel Art (Bayer Dither) | [x] Ready |
+
