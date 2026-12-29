@@ -13,10 +13,10 @@
 | 1 | `hero` | อัศวินตัวเอก (Hero (Knight)) | `primary` | `front` | `assets/sprites/party/hero_early.png` | `assets/sprites/party/hero_late.png` | [x] Early Ready |
 | 2 | `seth` | เซธ (Seth) | `primary` | `front` | `assets/sprites/party/seth_early.png` | `assets/sprites/party/seth_late.png` | [x] Early Ready |
 | 3 | `elena` | เจ้าหญิงเอลีน่า (Princess Elena) | `primary` | `back` | `assets/sprites/party/elena_early.png` | `assets/sprites/party/elena_late.png` | [x] Early Ready |
-| 4 | `bark` | ลุงบาร์ก (Bark) | `primary` | `front` | `assets/sprites/party/bark_early.png` | `assets/sprites/party/bark_late.png` | [ ] |
-| 5 | `luna` | ลูน่า (Luna) | `primary` | `back` | `assets/sprites/party/luna_early.png` | `assets/sprites/party/luna_late.png` | [ ] |
-| 6 | `raven` | เรเวน (Raven) | `primary` | `front` | `assets/sprites/party/raven_early.png` | `assets/sprites/party/raven_late.png` | [ ] |
-| 7 | `vera` | เวร่า (Vera) | `primary` | `front` | `assets/sprites/party/vera_early.png` | `assets/sprites/party/vera_late.png` | [ ] |
+| 4 | `bark` | ลุงบาร์ก (Bark) | `primary` | `front` | `assets/sprites/party/bark_early.png` | `assets/sprites/party/bark_late.png` | [x] Early Ready |
+| 5 | `luna` | ลูน่า (Luna) | `primary` | `back` | `assets/sprites/party/luna_early.png` | `assets/sprites/party/luna_late.png` | [x] Early Ready |
+| 6 | `raven` | เรเวน (Raven) | `primary` | `front` | `assets/sprites/party/raven_early.png` | `assets/sprites/party/raven_late.png` | [x] Early Ready |
+| 7 | `vera` | เวร่า (Vera) | `primary` | `front` | `assets/sprites/party/vera_early.png` | `assets/sprites/party/vera_late.png` | [x] Early Ready |
 | 8 | `infernus` | อินเฟอร์นัส (มังกรแดงเพลิง) (Infernus) | `primary` | `guardian_back` | `assets/sprites/party/infernus_bound.png` | `assets/sprites/party/infernus_awakened.png` | [x] Ready (both forms) |
 | 9 | `vaelis` | วาลิส (Vaelis) | `secret` | `back` | `assets/sprites/party/vaelis_early.png` | `assets/sprites/party/vaelis_late.png` | [ ] |
 | 10 | `aura_0` | ออร่า-ศูนย์ (Aura-0) | `secret` | `front` | `assets/sprites/party/aura0_early.png` | `assets/sprites/party/aura0_late.png` | [ ] |
@@ -31,7 +31,7 @@
 | 5 | `cursed_siren` | ไซเรนเงือกต้องสาป (Cursed Siren) | `zone4_sea_ruins` | `any` | 44 | `assets/sprites/enemies/cursed_siren.png` | [ ] |
 | 6 | `flame_demon` | อสูรเพลิง (Flame Demon) | `zone5_volcano_ruin` | `any` | 64 | `assets/sprites/enemies/flame_demon.png` | [ ] |
 | 7 | `king_behemoth` | เบฮีมอธราชา (King Behemoth) | `zone6_spire_100f` | `any` | 88 | `assets/sprites/enemies/king_behemoth.png` | [ ] |
-| 8 | `royal_foot_soldier` | ทหารราบหลวง (Royal Foot Soldier) | `zone1_castle_woods` | `any` | 4 | `assets/sprites/enemies/royal_foot_soldier.png` | [ ] |
+| 8 | `royal_foot_soldier` | ทหารราบหลวง (Royal Foot Soldier) | `zone1_castle_woods` | `any` | 4 | `assets/sprites/enemies/royal_foot_soldier.png` | [x] Ready |
 | 9 | `castle_gate_guard` | ทหารยามประตูวัง (Castle Gate Guard) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/castle_gate_guard.png` | [ ] |
 | 10 | `royal_crossbowman` | พลหน้าไม้หลวง (Royal Crossbowman) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/royal_crossbowman.png` | [ ] |
 | 11 | `castle_patrol_infantry` | ทหารราบเดินตรวจ (Castle Patrol Infantry) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/castle_patrol_infantry.png` | [ ] |
@@ -62,7 +62,7 @@
 | 36 | `man_eater_vine` | ต้นไม้กินคน (Man-Eater Vine) | `zone1_castle_woods` | `any` | 7 | `assets/sprites/enemies/man_eater_vine.png` | [ ] |
 | 37 | `vampire_bat` | ค้างคาวดูดเลือด (Vampire Bat) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/vampire_bat.png` | [ ] |
 | 38 | `black_mercenary` | ทหารรับจ้างชุดดำ (Black Mercenary) | `zone1_castle_woods` | `any` | 8 | `assets/sprites/enemies/black_mercenary.png` | [ ] |
-| 39 | `venom_viper` | งูพิษเกล็ดเขียว (Venom Viper) | `zone1_castle_woods` | `any` | 9 | `assets/sprites/enemies/venom_viper.png` | [ ] |
+| 39 | `venom_viper` | งูพิษเกล็ดเขียว (Venom Viper) | `zone1_castle_woods` | `any` | 9 | `assets/sprites/enemies/venom_viper.png` | [x] Ready |
 | 40 | `lantern_wisp` | ผีโคมไฟ (Lantern Wisp) | `zone1_castle_woods` | `night_only` | 10 | `assets/sprites/enemies/lantern_wisp.png` | [ ] |
 | 41 | `cursed_scarecrow` | หุ่นไล่กาต้องสาป (Cursed Scarecrow) | `zone1_castle_woods` | `any` | 8 | `assets/sprites/enemies/cursed_scarecrow.png` | [ ] |
 | 42 | `spectral_miner` | คนงานเหมืองวิญญาณ (Spectral Miner) | `zone2_mines_ice` | `any` | 17 | `assets/sprites/enemies/spectral_miner.png` | [ ] |
