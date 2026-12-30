@@ -122,10 +122,10 @@
 ## 4. Story Bosses (10)
 | # | ID | Name | Tier | Zone | Lv | Sprite | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `royal_knight_seth` | อัศวินหลวงเซธ (ฉากดวล) (Royal Knight Seth) | `storyboss` | `zone2_mines_ice` | 20 | `assets/sprites/bosses/seth_duel.png` | [ ] |
+| 1 | `royal_knight_seth` | อัศวินหลวงเซธ (ฉากดวล) (Royal Knight Seth) | `storyboss` | `zone2_mines_ice` | 20 | `assets/sprites/bosses/seth_duel.png` | [x] Ready |
 | 2 | `malcor_phase3` | จักรพรรดิมาลคอร์ (ร่างเทพมาร) (Emperor Malcor (Final Phase)) | `storyboss` | `zone5_volcano_ruin` | 75 | `assets/sprites/bosses/malcor_phase3.png` | [x] Ready |
 | 3 | `captain_of_the_guard` | หัวหน้าองครักษ์ประตูท่อ (Captain of the Guard) | `storyboss` | `zone1_castle_woods` | 5 | `assets/sprites/bosses/captain_of_the_guard.png` | [x] Ready |
-| 4 | `cyclops_mine_warden` | ยักษ์ตาเดียวผู้คุมเหมือง (Cyclops Mine Warden) | `storyboss` | `zone2_mines_ice` | 18 | `assets/sprites/bosses/cyclops.png` | [ ] |
+| 4 | `cyclops_mine_warden` | ยักษ์ตาเดียวผู้คุมเหมือง (Cyclops Mine Warden) | `storyboss` | `zone2_mines_ice` | 18 | `assets/sprites/bosses/cyclops.png` | [x] Ready |
 | 5 | `seal_guardian_all` | ผู้พิทักษ์สามตราประทับธาตุ (Guardian of the 3 Elemental Seals) | `storyboss` | `zone3_sky_seals` | 31 | `assets/sprites/bosses/seal_guardian.png` | [ ] |
 | 6 | `infernus_bound` | อินเฟอร์นัส (ร่างถูกล่ามโซ่) (Infernus (Bound by Chains)) | `storyboss` | `zone3_sky_seals` | 34 | `assets/sprites/party/infernus_bound.png` | [x] Ready |
 | 7 | `corrupted_royal_pair` | คู่อดีตราชา-ราชินีต้องสาป (Corrupted King & Queen) | `storyboss` | `zone5_volcano_ruin` | 60 | `assets/sprites/bosses/corrupted_royal_pair.png` | [ ] |
