@@ -18,8 +18,8 @@
 | 6 | `raven` | เรเวน (Raven) | `primary` | `front` | `assets/sprites/party/raven_early.png` | `assets/sprites/party/raven_late.png` | [x] Early Ready |
 | 7 | `vera` | เวร่า (Vera) | `primary` | `front` | `assets/sprites/party/vera_early.png` | `assets/sprites/party/vera_late.png` | [x] Early Ready |
 | 8 | `infernus` | อินเฟอร์นัส (มังกรแดงเพลิง) (Infernus) | `primary` | `guardian_back` | `assets/sprites/party/infernus_bound.png` | `assets/sprites/party/infernus_awakened.png` | [x] Ready (both forms) |
-| 9 | `vaelis` | วาลิส (Vaelis) | `secret` | `back` | `assets/sprites/party/vaelis_early.png` | `assets/sprites/party/vaelis_late.png` | [ ] |
-| 10 | `aura_0` | ออร่า-ศูนย์ (Aura-0) | `secret` | `front` | `assets/sprites/party/aura0_early.png` | `assets/sprites/party/aura0_late.png` | [ ] |
+| 9 | `vaelis` | วาลิส (Vaelis) | `secret` | `back` | `assets/sprites/party/vaelis_early.png` | `assets/sprites/party/vaelis_late.png` | [x] Ready (both forms) |
+| 10 | `aura_0` | ออร่า-ศูนย์ (Aura-0) | `secret` | `front` | `assets/sprites/party/aura0_early.png` | `assets/sprites/party/aura0_late.png` | [x] Ready (both forms) |
 
 ## 2. Common Monsters & Guards (76)
 | # | ID | Name | Zone | Time | Lv | Sprite | Status |

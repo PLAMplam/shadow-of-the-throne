@@ -557,7 +557,7 @@ function openInventoryModal() {
   ui.openModal("คลังไอเทม & อุปกรณ์", wrap);
 }
 
-const READY_PORTRAIT_IDS = new Set(["hero", "elena", "seth", "bark", "luna", "raven", "vera", "infernus"]);
+const READY_PORTRAIT_IDS = new Set(["hero", "elena", "seth", "bark", "luna", "raven", "vera", "infernus", "vaelis", "aura_0"]);
 
 function createPortraitBadge(p) {
   const box = document.createElement("div");
