@@ -10,13 +10,13 @@
 ## 1. Party (10)
 | # | ID | Name | Type | Row | Early Sprite | Late Sprite | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `hero` | อัศวินตัวเอก (Hero (Knight)) | `primary` | `front` | `assets/sprites/party/hero_early.png` | `assets/sprites/party/hero_late.png` | [x] Early Ready |
-| 2 | `seth` | เซธ (Seth) | `primary` | `front` | `assets/sprites/party/seth_early.png` | `assets/sprites/party/seth_late.png` | [x] Early Ready |
-| 3 | `elena` | เจ้าหญิงเอลีน่า (Princess Elena) | `primary` | `back` | `assets/sprites/party/elena_early.png` | `assets/sprites/party/elena_late.png` | [x] Early Ready |
-| 4 | `bark` | ลุงบาร์ก (Bark) | `primary` | `front` | `assets/sprites/party/bark_early.png` | `assets/sprites/party/bark_late.png` | [x] Early Ready |
-| 5 | `luna` | ลูน่า (Luna) | `primary` | `back` | `assets/sprites/party/luna_early.png` | `assets/sprites/party/luna_late.png` | [x] Early Ready |
-| 6 | `raven` | เรเวน (Raven) | `primary` | `front` | `assets/sprites/party/raven_early.png` | `assets/sprites/party/raven_late.png` | [x] Early Ready |
-| 7 | `vera` | เวร่า (Vera) | `primary` | `front` | `assets/sprites/party/vera_early.png` | `assets/sprites/party/vera_late.png` | [x] Early Ready |
+| 1 | `hero` | อัศวินตัวเอก (Hero (Knight)) | `primary` | `front` | `assets/sprites/party/hero_early.png` | `assets/sprites/party/hero_late.png` | [x] Ready (both forms) |
+| 2 | `seth` | เซธ (Seth) | `primary` | `front` | `assets/sprites/party/seth_early.png` | `assets/sprites/party/seth_late.png` | [x] Ready (both forms) |
+| 3 | `elena` | เจ้าหญิงเอลีน่า (Princess Elena) | `primary` | `back` | `assets/sprites/party/elena_early.png` | `assets/sprites/party/elena_late.png` | [x] Ready (both forms) |
+| 4 | `bark` | ลุงบาร์ก (Bark) | `primary` | `front` | `assets/sprites/party/bark_early.png` | `assets/sprites/party/bark_late.png` | [x] Ready (both forms) |
+| 5 | `luna` | ลูน่า (Luna) | `primary` | `back` | `assets/sprites/party/luna_early.png` | `assets/sprites/party/luna_late.png` | [x] Ready (both forms) |
+| 6 | `raven` | เรเวน (Raven) | `primary` | `front` | `assets/sprites/party/raven_early.png` | `assets/sprites/party/raven_late.png` | [x] Ready (both forms) |
+| 7 | `vera` | เวร่า (Vera) | `primary` | `front` | `assets/sprites/party/vera_early.png` | `assets/sprites/party/vera_late.png` | [x] Ready (both forms) |
 | 8 | `infernus` | อินเฟอร์นัส (มังกรแดงเพลิง) (Infernus) | `primary` | `guardian_back` | `assets/sprites/party/infernus_bound.png` | `assets/sprites/party/infernus_awakened.png` | [x] Ready (both forms) |
 | 9 | `vaelis` | วาลิส (Vaelis) | `secret` | `back` | `assets/sprites/party/vaelis_early.png` | `assets/sprites/party/vaelis_late.png` | [x] Ready (both forms) |
 | 10 | `aura_0` | ออร่า-ศูนย์ (Aura-0) | `secret` | `front` | `assets/sprites/party/aura0_early.png` | `assets/sprites/party/aura0_late.png` | [x] Ready (both forms) |
@@ -127,9 +127,9 @@
 | 3 | `captain_of_the_guard` | หัวหน้าองครักษ์ประตูท่อ (Captain of the Guard) | `storyboss` | `zone1_castle_woods` | 5 | `assets/sprites/bosses/captain_of_the_guard.png` | [x] Ready |
 | 4 | `cyclops_mine_warden` | ยักษ์ตาเดียวผู้คุมเหมือง (Cyclops Mine Warden) | `storyboss` | `zone2_mines_ice` | 18 | `assets/sprites/bosses/cyclops.png` | [ ] |
 | 5 | `seal_guardian_all` | ผู้พิทักษ์สามตราประทับธาตุ (Guardian of the 3 Elemental Seals) | `storyboss` | `zone3_sky_seals` | 31 | `assets/sprites/bosses/seal_guardian.png` | [ ] |
-| 6 | `infernus_bound` | อินเฟอร์นัส (ร่างถูกล่ามโซ่) (Infernus (Bound by Chains)) | `storyboss` | `zone3_sky_seals` | 34 | `assets/sprites/party/infernus_bound.png` | [ ] |
+| 6 | `infernus_bound` | อินเฟอร์นัส (ร่างถูกล่ามโซ่) (Infernus (Bound by Chains)) | `storyboss` | `zone3_sky_seals` | 34 | `assets/sprites/party/infernus_bound.png` | [x] Ready |
 | 7 | `corrupted_royal_pair` | คู่อดีตราชา-ราชินีต้องสาป (Corrupted King & Queen) | `storyboss` | `zone5_volcano_ruin` | 60 | `assets/sprites/bosses/corrupted_royal_pair.png` | [ ] |
-| 8 | `fallen_seth` | อัศวินปีศาจเซธ (Fallen Seth) | `storyboss` | `zone5_volcano_ruin` | 65 | `assets/sprites/party/seth_late.png` | [ ] |
+| 8 | `fallen_seth` | อัศวินปีศาจเซธ (Fallen Seth) | `storyboss` | `zone5_volcano_ruin` | 65 | `assets/sprites/party/seth_late.png` | [x] Ready |
 | 9 | `malcor_phase1` | จักรพรรดิมาลคอร์ (ร่างจอมราชันย์) (Emperor Malcor (Phase 1)) | `storyboss` | `zone5_volcano_ruin` | 70 | `assets/sprites/bosses/malcor_phase1.png` | [ ] |
 | 10 | `malcor_phase2` | จักรพรรดิมาลคอร์ (ร่างปีกมาร) (Emperor Malcor (Phase 2)) | `storyboss` | `zone5_volcano_ruin` | 73 | `assets/sprites/bosses/malcor_phase2.png` | [ ] |
 
