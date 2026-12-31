@@ -59,8 +59,8 @@
 | 33 | `stray_wolfhound` | หมาป่าจรจัด (Stray Wolfhound) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/stray_wolfhound.png` | [ ] |
 | 34 | `dark_cult_acolyte` | ผู้ติดตามลัทธิมืด (Dark Cult Acolyte) | `zone4_sea_ruins` | `any` | 42 | `assets/sprites/enemies/dark_cult_acolyte.png` | [ ] |
 | 35 | `lava_scorpion` | แมงป่องลาวา (Lava Scorpion) | `zone5_volcano_ruin` | `any` | 59 | `assets/sprites/enemies/lava_scorpion.png` | [ ] |
-| 36 | `man_eater_vine` | ต้นไม้กินคน (Man-Eater Vine) | `zone1_castle_woods` | `any` | 7 | `assets/sprites/enemies/man_eater_vine.png` | [ ] |
-| 37 | `vampire_bat` | ค้างคาวดูดเลือด (Vampire Bat) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/vampire_bat.png` | [ ] |
+| 36 | `man_eater_vine` | ต้นไม้กินคน (Man-Eater Vine) | `zone1_castle_woods` | `any` | 7 | `assets/sprites/enemies/man_eater_vine.png` | [x] Ready |
+| 37 | `vampire_bat` | ค้างคาวดูดเลือด (Vampire Bat) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/vampire_bat.png` | [x] Ready |
 | 38 | `black_mercenary` | ทหารรับจ้างชุดดำ (Black Mercenary) | `zone1_castle_woods` | `any` | 8 | `assets/sprites/enemies/black_mercenary.png` | [x] Ready |
 | 39 | `venom_viper` | งูพิษเกล็ดเขียว (Venom Viper) | `zone1_castle_woods` | `any` | 9 | `assets/sprites/enemies/venom_viper.png` | [x] Ready |
 | 40 | `lantern_wisp` | ผีโคมไฟ (Lantern Wisp) | `zone1_castle_woods` | `night_only` | 10 | `assets/sprites/enemies/lantern_wisp.png` | [ ] |
