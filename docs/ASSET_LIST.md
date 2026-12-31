@@ -24,7 +24,7 @@
 ## 2. Common Monsters & Guards (76)
 | # | ID | Name | Zone | Time | Lv | Sprite | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `sewer_rat` | หนูท่อกลายพันธุ์ (Sewer Rat) | `zone1_castle_woods` | `any` | 2 | `assets/sprites/enemies/sewer_rat.png` | [ ] |
+| 1 | `sewer_rat` | หนูท่อกลายพันธุ์ (Sewer Rat) | `zone1_castle_woods` | `any` | 2 | `assets/sprites/enemies/sewer_rat.png` | [x] Ready |
 | 2 | `moonshadow_wolf` | หมาป่าเงาจันทร์ (Moonshadow Wolf) | `zone1_castle_woods` | `night_only` | 8 | `assets/sprites/enemies/moonshadow_wolf.png` | [ ] |
 | 3 | `mine_golem` | โกเลมหินเหมือง (Mine Golem) | `zone2_mines_ice` | `any` | 16 | `assets/sprites/enemies/mine_golem.png` | [ ] |
 | 4 | `gale_wyvern` | ไวเวิร์นวายุ (Gale Wyvern) | `zone3_sky_seals` | `any` | 28 | `assets/sprites/enemies/gale_wyvern.png` | [ ] |
@@ -40,9 +40,9 @@
 | 14 | `castle_mage_guard` | จอมเวทพิทักษ์วัง (Castle Mage-Guard) | `zone3_sky_seals` | `any` | 27 | `assets/sprites/enemies/castle_mage_guard.png` | [ ] |
 | 15 | `malcor_black_guard` | องครักษ์ทมิฬของมาลคอร์ (Malcor's Black Guard) | `zone5_volcano_ruin` | `any` | 58 | `assets/sprites/enemies/malcor_black_guard.png` | [ ] |
 | 16 | `royal_cavalry_captain` | ผู้กองอัศวินม้า (Royal Cavalry Captain) | `zone3_sky_seals` | `any` | 30 | `assets/sprites/enemies/royal_cavalry_captain.png` | [ ] |
-| 17 | `goblin_scout` | ก็อบลินสอดแนม (Goblin Scout) | `zone1_castle_woods` | `any` | 3 | `assets/sprites/enemies/goblin_scout.png` | [ ] |
-| 18 | `cavern_bat_rat` | ค้างคาวหนูถ้ำ (Cavern Bat-Rat) | `zone1_castle_woods` | `any` | 4 | `assets/sprites/enemies/cavern_bat_rat.png` | [ ] |
-| 19 | `poisonous_mushroom` | เห็ดพิษ (Poisonous Mushroom) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/poisonous_mushroom.png` | [ ] |
+| 17 | `goblin_scout` | ก็อบลินสอดแนม (Goblin Scout) | `zone1_castle_woods` | `any` | 3 | `assets/sprites/enemies/goblin_scout.png` | [x] Ready |
+| 18 | `cavern_bat_rat` | ค้างคาวหนูถ้ำ (Cavern Bat-Rat) | `zone1_castle_woods` | `any` | 4 | `assets/sprites/enemies/cavern_bat_rat.png` | [x] Ready |
+| 19 | `poisonous_mushroom` | เห็ดพิษ (Poisonous Mushroom) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/poisonous_mushroom.png` | [x] Ready |
 | 20 | `mine_slime` | สไลม์เหมือง (Mine Slime) | `zone2_mines_ice` | `any` | 13 | `assets/sprites/enemies/mine_slime.png` | [ ] |
 | 21 | `dark_guard_patrol` | สายตรวจเกราะทมิฬ (Dark Guard Patrol) | `zone5_volcano_ruin` | `any` | 56 | `assets/sprites/enemies/dark_guard_patrol.png` | [ ] |
 | 22 | `gargoyle_pup` | ลูกการ์กอยล์ (Gargoyle Pup) | `zone3_sky_seals` | `any` | 24 | `assets/sprites/enemies/gargoyle_pup.png` | [ ] |
@@ -55,13 +55,13 @@
 | 29 | `skeleton_archer` | โครงกระดูกพลธนู (Skeleton Archer) | `zone4_sea_ruins` | `any` | 38 | `assets/sprites/enemies/skeleton_archer.png` | [ ] |
 | 30 | `flying_imp` | อิมป์บิน (Flying Imp) | `zone3_sky_seals` | `any` | 23 | `assets/sprites/enemies/flying_imp.png` | [ ] |
 | 31 | `bandit_archer` | โจรพลธนู (Bandit Archer) | `zone2_mines_ice` | `any` | 15 | `assets/sprites/enemies/bandit_archer.png` | [ ] |
-| 32 | `mud_goo` | เมือกโคลน (Mud Goo) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/mud_goo.png` | [ ] |
+| 32 | `mud_goo` | เมือกโคลน (Mud Goo) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/mud_goo.png` | [x] Ready |
 | 33 | `stray_wolfhound` | หมาป่าจรจัด (Stray Wolfhound) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/stray_wolfhound.png` | [ ] |
 | 34 | `dark_cult_acolyte` | ผู้ติดตามลัทธิมืด (Dark Cult Acolyte) | `zone4_sea_ruins` | `any` | 42 | `assets/sprites/enemies/dark_cult_acolyte.png` | [ ] |
 | 35 | `lava_scorpion` | แมงป่องลาวา (Lava Scorpion) | `zone5_volcano_ruin` | `any` | 59 | `assets/sprites/enemies/lava_scorpion.png` | [ ] |
 | 36 | `man_eater_vine` | ต้นไม้กินคน (Man-Eater Vine) | `zone1_castle_woods` | `any` | 7 | `assets/sprites/enemies/man_eater_vine.png` | [ ] |
 | 37 | `vampire_bat` | ค้างคาวดูดเลือด (Vampire Bat) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/vampire_bat.png` | [ ] |
-| 38 | `black_mercenary` | ทหารรับจ้างชุดดำ (Black Mercenary) | `zone1_castle_woods` | `any` | 8 | `assets/sprites/enemies/black_mercenary.png` | [ ] |
+| 38 | `black_mercenary` | ทหารรับจ้างชุดดำ (Black Mercenary) | `zone1_castle_woods` | `any` | 8 | `assets/sprites/enemies/black_mercenary.png` | [x] Ready |
 | 39 | `venom_viper` | งูพิษเกล็ดเขียว (Venom Viper) | `zone1_castle_woods` | `any` | 9 | `assets/sprites/enemies/venom_viper.png` | [x] Ready |
 | 40 | `lantern_wisp` | ผีโคมไฟ (Lantern Wisp) | `zone1_castle_woods` | `night_only` | 10 | `assets/sprites/enemies/lantern_wisp.png` | [ ] |
 | 41 | `cursed_scarecrow` | หุ่นไล่กาต้องสาป (Cursed Scarecrow) | `zone1_castle_woods` | `any` | 8 | `assets/sprites/enemies/cursed_scarecrow.png` | [ ] |
