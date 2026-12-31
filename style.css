@@ -862,4 +862,159 @@ kbd {
   align-items: center;
 }
 
+/* Batch M1: Interactive SVG World Map */
+.wmap-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wmap-stage {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+}
+
+.wmap-time-chip {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  background: rgba(10, 14, 24, 0.8);
+  border: 1px solid var(--border);
+  pointer-events: none;
+}
+
+.wmap-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.wmap-grid line {
+  stroke: rgba(148, 163, 184, 0.12);
+  stroke-width: 1;
+}
+
+.wmap-route {
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 8 8;
+  animation: wmapRouteFlow 1.8s linear infinite;
+}
+
+.wmap-route.is-main {
+  stroke: rgba(252, 211, 77, 0.78);
+}
+
+.wmap-route.is-shortcut {
+  stroke: rgba(103, 232, 249, 0.55);
+  stroke-dasharray: 5 9;
+}
+
+.wmap-route.is-postgame {
+  stroke: rgba(167, 139, 250, 0.8);
+}
+
+@keyframes wmapRouteFlow {
+  from { stroke-dashoffset: 32; }
+  to { stroke-dashoffset: 0; }
+}
+
+.wmap-clouds {
+  animation: wmapCloudDrift 26s ease-in-out infinite alternate;
+}
+
+@keyframes wmapCloudDrift {
+  from { transform: translateX(-24px); }
+  to { transform: translateX(30px); }
+}
+
+.wmap-pulse-ring {
+  animation: wmapPulse 1.8s ease-out infinite;
+  transform-origin: 0 0;
+}
+
+@keyframes wmapPulse {
+  0% { r: 17; opacity: 0.95; }
+  100% { r: 34; opacity: 0; }
+}
+
+.wmap-airship-bob {
+  animation: wmapBob 2.2s ease-in-out infinite;
+}
+
+@keyframes wmapBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.wmap-node {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.wmap-node:hover {
+  filter: brightness(1.22);
+}
+
+.wmap-node.is-selected rect {
+  stroke: #fde047;
+  stroke-width: 2;
+}
+
+.wmap-detail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(18, 23, 35, 0.92);
+  border: 1px solid var(--border);
+}
+
+.wmap-preview {
+  width: 140px;
+  height: 79px;
+  flex: 0 0 140px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0b0f18;
+}
+
+.wmap-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.wmap-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.wmap-info-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.wmap-info-actions {
+  flex-shrink: 0;
+}
+
+
 

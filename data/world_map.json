@@ -1,0 +1,92 @@
+{
+  "title": "แผนที่โลก — อาณาจักรเงาบัลลังก์กับปีกเพลิง",
+  "viewBox": "0 0 1000 520",
+  "nodes": [
+    {
+      "id": "zone1_castle_woods",
+      "label": "ปราสาท & ป่าหมอกพิษ",
+      "act": "Act 1",
+      "levelRange": [1, 12],
+      "x": 160,
+      "y": 360,
+      "color": "#34d399",
+      "accent": "#2e6f4e",
+      "hasNightExclusive": true,
+      "preview": "./assets/maps/bg_zone1_castle_woods.png",
+      "desc": "ท่อระบายน้ำใต้ปราสาทหลวงและป่าหมอกพิษ — จุดเริ่มต้นการหลบหนีของอัศวินและเจ้าหญิงเอลีน่า"
+    },
+    {
+      "id": "zone2_mines_ice",
+      "label": "เหมืองร้าง & ถ้ำน้ำแข็ง",
+      "act": "Act 2",
+      "levelRange": [12, 22],
+      "x": 330,
+      "y": 215,
+      "color": "#38bdf8",
+      "accent": "#3b82b8",
+      "hasNightExclusive": false,
+      "preview": "./assets/maps/bg_zone2_mines_ice.png",
+      "desc": "เหมืองแร่ของลุงบาร์กและถ้ำผลึกน้ำแข็ง — สถานที่ดวลดาบพิสูจน์เกียรติยศกับเซธ"
+    },
+    {
+      "id": "zone3_sky_seals",
+      "label": "ซากปราสาทลอยฟ้า",
+      "act": "Act 3",
+      "levelRange": [22, 34],
+      "x": 540,
+      "y": 120,
+      "color": "#a78bfa",
+      "accent": "#7c6cd6",
+      "hasNightExclusive": false,
+      "preview": "./assets/maps/bg_zone3_sky_seals.png",
+      "desc": "ปราการเหนือเมฆและสามตราประทับธาตุ — ที่จองจำมังกรเพลิงอินเฟอร์นัส"
+    },
+    {
+      "id": "zone4_sea_ruins",
+      "label": "โลก Dark Gothic / ซากทะเล",
+      "act": "Act 4",
+      "levelRange": [35, 58],
+      "x": 520,
+      "y": 375,
+      "color": "#67e8f9",
+      "accent": "#4c7484",
+      "hasNightExclusive": true,
+      "preview": "./assets/maps/bg_zone4_sea_ruins.png",
+      "desc": "ซากวิหารริมทะเลในยุค World of Ruin — แหล่งรวมเควสส่วนตัวและเป้าหมายล่าค่าหัว"
+    },
+    {
+      "id": "zone5_volcano_ruin",
+      "label": "ปราสาทมาลคอร์ (ภูเขาไฟ)",
+      "act": "Act 4",
+      "levelRange": [55, 75],
+      "x": 740,
+      "y": 290,
+      "color": "#fb7185",
+      "accent": "#c2412e",
+      "hasNightExclusive": false,
+      "preview": "./assets/maps/bg_zone5_volcano_ruin.png",
+      "desc": "ป้อมออบซิเดียนกลางธารลาวา — ศึกตัดสินกับจักรพรรดิมาลคอร์ทั้ง 3 เฟส"
+    },
+    {
+      "id": "zone6_spire_100f",
+      "label": "หอคอยบททดสอบ 100 ชั้น",
+      "act": "Post-Game",
+      "levelRange": [75, 99],
+      "x": 865,
+      "y": 135,
+      "color": "#facc15",
+      "accent": "#8b5cf6",
+      "hasNightExclusive": true,
+      "preview": "./assets/maps/bg_zone6_spire_100f.png",
+      "desc": "ยอดหอคอยแห่งกาลเวลา — ดินแดนของเหล่า Superboss และเทพเจ้าออร์เรเลียส"
+    }
+  ],
+  "edges": [
+    { "from": "zone1_castle_woods", "to": "zone2_mines_ice", "style": "main" },
+    { "from": "zone2_mines_ice", "to": "zone3_sky_seals", "style": "main" },
+    { "from": "zone3_sky_seals", "to": "zone4_sea_ruins", "style": "main" },
+    { "from": "zone2_mines_ice", "to": "zone4_sea_ruins", "style": "shortcut" },
+    { "from": "zone4_sea_ruins", "to": "zone5_volcano_ruin", "style": "main" },
+    { "from": "zone5_volcano_ruin", "to": "zone6_spire_100f", "style": "postgame" }
+  ]
+}

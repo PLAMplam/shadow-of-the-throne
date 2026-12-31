@@ -960,32 +960,312 @@ function openQuestsModal(initialTab = null) {
   ui.openModal("บันทึกเควส & ล่าค่าหัว (Quest Tracker)", wrap);
 }
 
-async function openZoneModal() {
-  const zones = await state.mapLoader.listZones();
+const FALLBACK_WORLD_MAP = {
+  title: "แผนที่โลก — อาณาจักรเงาบัลลังก์กับปีกเพลิง",
+  viewBox: "0 0 1000 520",
+  nodes: [
+    { id: "zone1_castle_woods", label: "ปราสาท & ป่าหมอกพิษ", act: "Act 1", levelRange: [1, 12], x: 160, y: 360, color: "#34d399", accent: "#2e6f4e", hasNightExclusive: true, preview: "./assets/maps/bg_zone1_castle_woods.png", desc: "ท่อระบายน้ำใต้ปราสาทหลวงและป่าหมอกพิษ" },
+    { id: "zone2_mines_ice", label: "เหมืองร้าง & ถ้ำน้ำแข็ง", act: "Act 2", levelRange: [12, 22], x: 330, y: 215, color: "#38bdf8", accent: "#3b82b8", hasNightExclusive: false, preview: "./assets/maps/bg_zone2_mines_ice.png", desc: "เหมืองแร่ของลุงบาร์กและถ้ำผลึกน้ำแข็ง" },
+    { id: "zone3_sky_seals", label: "ซากปราสาทลอยฟ้า", act: "Act 3", levelRange: [22, 34], x: 540, y: 120, color: "#a78bfa", accent: "#7c6cd6", hasNightExclusive: false, preview: "./assets/maps/bg_zone3_sky_seals.png", desc: "ปราการเหนือเมฆและสามตราประทับธาตุ" },
+    { id: "zone4_sea_ruins", label: "โลก Dark Gothic / ซากทะเล", act: "Act 4", levelRange: [35, 58], x: 520, y: 375, color: "#67e8f9", accent: "#4c7484", hasNightExclusive: true, preview: "./assets/maps/bg_zone4_sea_ruins.png", desc: "ซากวิหารริมทะเลในยุค World of Ruin" },
+    { id: "zone5_volcano_ruin", label: "ปราสาทมาลคอร์ (ภูเขาไฟ)", act: "Act 4", levelRange: [55, 75], x: 740, y: 290, color: "#fb7185", accent: "#c2412e", hasNightExclusive: false, preview: "./assets/maps/bg_zone5_volcano_ruin.png", desc: "ป้อมออบซิเดียนกลางธารลาวา" },
+    { id: "zone6_spire_100f", label: "หอคอยบททดสอบ 100 ชั้น", act: "Post-Game", levelRange: [75, 99], x: 865, y: 135, color: "#facc15", accent: "#8b5cf6", hasNightExclusive: true, preview: "./assets/maps/bg_zone6_spire_100f.png", desc: "ยอดหอคอยแห่งกาลเวลา" }
+  ],
+  edges: [
+    { from: "zone1_castle_woods", to: "zone2_mines_ice", style: "main" },
+    { from: "zone2_mines_ice", to: "zone3_sky_seals", style: "main" },
+    { from: "zone3_sky_seals", to: "zone4_sea_ruins", style: "main" },
+    { from: "zone2_mines_ice", to: "zone4_sea_ruins", style: "shortcut" },
+    { from: "zone4_sea_ruins", to: "zone5_volcano_ruin", style: "main" },
+    { from: "zone5_volcano_ruin", to: "zone6_spire_100f", style: "postgame" }
+  ]
+};
+
+async function loadWorldMapData() {
+  if (state.worldMapData) return state.worldMapData;
+  try {
+    const res = await fetch("./data/world_map.json");
+    if (res.ok) {
+      state.worldMapData = await res.json();
+      return state.worldMapData;
+    }
+  } catch { /* fallback below */ }
+  state.worldMapData = FALLBACK_WORLD_MAP;
+  return state.worldMapData;
+}
+
+function countQuestsForZone(zoneId) {
+  if (!state.quests || Array.isArray(state.quests)) return 0;
+  let total = 0;
+  for (const key of ["main_quests", "character_quests", "bounty_hunts", "post_game"]) {
+    total += (state.quests[key] || []).filter((q) => q.zone_id === zoneId).length;
+  }
+  return total;
+}
+
+async function openZoneModal(selectedZoneId = null) {
+  const prevZoneIndex = Number(state.zone) || 1;
+  const [zones, wmap] = await Promise.all([state.mapLoader.listZones(), loadWorldMapData()]);
+  // Restore active map after listZones() iterates through all 6 files
+  await state.mapLoader.loadZone(prevZoneIndex);
+  const currentZoneId = state.mapLoader.currentMap?.id || zones[prevZoneIndex - 1]?.id || "zone1_castle_woods";
+
+  const nodeMap = new Map((wmap.nodes || []).map((n) => [n.id, n]));
+  const isNight = state.timeOfDay === "night";
+  let currentSelected = selectedZoneId && nodeMap.has(selectedZoneId)
+    ? selectedZoneId
+    : (nodeMap.has(currentZoneId) ? currentZoneId : wmap.nodes[0]?.id);
+
   const wrap = document.createElement("div");
-  wrap.style.display = "flex";
-  wrap.style.flexDirection = "column";
-  wrap.style.gap = "8px";
-  for (const z of zones) {
-    const row = document.createElement("div");
-    row.className = "list-item";
-    row.innerHTML = `<div><strong>${z.name}</strong> <span class="badge">${z.act}</span><div class="desc">ช่วงเลเวลแนะนำ: Lv.${z.levelRange[0]}–${z.levelRange[1]}</div></div>`;
-    const btn = document.createElement("button");
-    btn.className = z.zone_id === state.zone ? "small btn-primary" : "small";
-    btn.textContent = z.zone_id === state.zone ? "อยู่ที่นี่" : "เดินทาง";
-    btn.onclick = async () => {
-      state.zone = z.zone_id;
-      await state.mapLoader.loadZone(z.zone_id);
+  wrap.className = "wmap-wrap";
+
+  // SVG World Map Stage
+  const stage = document.createElement("div");
+  stage.className = `wmap-stage${isNight ? " is-night" : " is-day"}`;
+
+  const timeChip = document.createElement("div");
+  timeChip.className = "wmap-time-chip";
+  timeChip.textContent = isNight ? "☾ กลางคืน — แสงเมือง & เป้าหมายลับเปิดใช้งาน" : "☀ กลางวัน — ทัศนวิสัยแจ่มใส";
+  stage.appendChild(timeChip);
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs = {}) => {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    return el;
+  };
+
+  const svg = mk("svg", {
+    class: "wmap-svg",
+    viewBox: wmap.viewBox || "0 0 1000 520",
+    preserveAspectRatio: "xMidYMid meet"
+  });
+
+  // Ocean & landmasses
+  const defs = mk("defs");
+  const oceanGrad = mk("linearGradient", { id: "wmapOcean", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+  oceanGrad.appendChild(mk("stop", { offset: "0%", "stop-color": isNight ? "#091024" : "#15324e" }));
+  oceanGrad.appendChild(mk("stop", { offset: "100%", "stop-color": isNight ? "#050914" : "#0d2238" }));
+  defs.appendChild(oceanGrad);
+  svg.appendChild(defs);
+
+  svg.appendChild(mk("rect", { x: 0, y: 0, width: 1000, height: 520, fill: "url(#wmapOcean)" }));
+
+  // Subtle lat/lon cartography grid
+  const grid = mk("g", { class: "wmap-grid" });
+  for (let gx = 100; gx < 1000; gx += 100) grid.appendChild(mk("line", { x1: gx, y1: 0, x2: gx, y2: 520 }));
+  for (let gy = 80; gy < 520; gy += 80) grid.appendChild(mk("line", { x1: 0, y1: gy, x2: 1000, y2: gy }));
+  svg.appendChild(grid);
+
+  // Twinkling stars at night
+  if (isNight) {
+    const stars = mk("g", { class: "wmap-stars" });
+    const pts = [[70,48],[195,88],[310,42],[445,62],[650,40],[780,68],[940,56],[115,210],[895,295],[245,455],[640,468],[810,432]];
+    for (const [sx, sy] of pts) stars.appendChild(mk("circle", { cx: sx, cy: sy, r: 1.8, fill: "#fef08a", opacity: 0.7 }));
+    svg.appendChild(stars);
+  }
+
+  // Stylized continent silhouettes
+  const landFill = isNight ? "#16202e" : "#223934";
+  const landStroke = isNight ? "#334155" : "#4b6b5c";
+  svg.appendChild(mk("path", {
+    d: "M78,340 Q110,250 185,245 Q245,175 355,165 Q435,195 415,285 Q340,320 275,395 Q175,455 95,410 Z",
+    fill: landFill, stroke: landStroke, "stroke-width": 2.5
+  }));
+  // Floating sky citadel island
+  svg.appendChild(mk("path", {
+    d: "M475,115 Q515,72 585,82 Q625,115 595,152 Q535,170 482,148 Z",
+    fill: isNight ? "#211d3a" : "#2f2c56", stroke: "#7c6cd6", "stroke-width": 2
+  }));
+  // Eastern Ruin & Volcano continent
+  svg.appendChild(mk("path", {
+    d: "M445,355 Q505,315 585,320 Q655,235 760,220 Q845,250 825,345 Q735,405 630,415 Q525,455 455,405 Z",
+    fill: isNight ? "#261a24" : "#34272c", stroke: isNight ? "#4c2c34" : "#6a4340", "stroke-width": 2.5
+  }));
+  // Celestial Spire island
+  svg.appendChild(mk("path", {
+    d: "M820,130 Q860,82 918,98 Q940,145 900,178 Q842,188 820,152 Z",
+    fill: isNight ? "#261d40" : "#342758", stroke: "#a78bfa", "stroke-width": 2
+  }));
+
+  // Flowing dashed routes (edges)
+  for (const edge of wmap.edges || []) {
+    const a = nodeMap.get(edge.from);
+    const b = nodeMap.get(edge.to);
+    if (!a || !b) continue;
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2 - 22;
+    svg.appendChild(mk("path", {
+      d: `M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}`,
+      class: `wmap-route is-${edge.style || "main"}`,
+      fill: "none"
+    }));
+  }
+
+  // Drifting translucent cloud shadows
+  const clouds = mk("g", { class: "wmap-clouds", "pointer-events": "none" });
+  clouds.appendChild(mk("ellipse", { cx: 180, cy: 110, rx: 90, ry: 26, fill: "#fff", opacity: isNight ? 0.04 : 0.08 }));
+  clouds.appendChild(mk("ellipse", { cx: 680, cy: 205, rx: 110, ry: 30, fill: "#fff", opacity: isNight ? 0.04 : 0.08 }));
+  clouds.appendChild(mk("ellipse", { cx: 420, cy: 445, rx: 120, ry: 24, fill: "#fff", opacity: isNight ? 0.03 : 0.07 }));
+  svg.appendChild(clouds);
+
+  // Miniature compass rose
+  const comp = mk("g", { transform: "translate(925, 455)", opacity: 0.72 });
+  comp.appendChild(mk("circle", { cx: 0, cy: 0, r: 24, fill: "rgba(10,15,28,0.55)", stroke: "#d4af6a", "stroke-width": 1.5 }));
+  comp.appendChild(mk("polygon", { points: "0,-20 5,0 0,6 -5,0", fill: "#fde047" }));
+  comp.appendChild(mk("polygon", { points: "0,20 5,0 0,-6 -5,0", fill: "#64748b" }));
+  const nTxt = mk("text", { x: 0, y: -28, "text-anchor": "middle", fill: "#fde047", "font-size": 11, "font-weight": 700 });
+  nTxt.textContent = "N";
+  comp.appendChild(nTxt);
+  svg.appendChild(comp);
+
+  // Clickable Zone Nodes
+  const nodeGroups = new Map();
+  const detailBox = document.createElement("div");
+  detailBox.className = "wmap-detail";
+
+  // Airship marker positioned at player's current zone
+  const curNode = nodeMap.get(currentZoneId) || wmap.nodes[0];
+  const airshipG = mk("g", {
+    class: "wmap-airship",
+    transform: `translate(${curNode.x + 28}, ${curNode.y - 26})`
+  });
+  const shipBody = mk("g", { class: "wmap-airship-bob" });
+  shipBody.appendChild(mk("ellipse", { cx: 0, cy: -2, rx: 14, ry: 7, fill: "#f59e0b", stroke: "#111", "stroke-width": 1.8 }));
+  shipBody.appendChild(mk("rect", { x: -7, y: 4, width: 14, height: 5, rx: 2, fill: "#78350f", stroke: "#111", "stroke-width": 1.2 }));
+  shipBody.appendChild(mk("polygon", { points: "-14,-2 -20,-7 -18,2", fill: "#fde047", stroke: "#111", "stroke-width": 1 }));
+  airshipG.appendChild(shipBody);
+
+  const renderDetail = (zoneId) => {
+    currentSelected = zoneId;
+    const node = nodeMap.get(zoneId);
+    if (!node) return;
+    const zInfo = zones.find((z) => z.id === zoneId || z.zone_id === zoneId);
+    const targetZoneIndex = Number(zInfo?.zone_id ?? zInfo?.zone) || (wmap.nodes.findIndex((n) => n.id === zoneId) + 1);
+    const isHere = zoneId === currentZoneId;
+    const qCount = countQuestsForZone(zoneId);
+
+    for (const [nid, g] of nodeGroups.entries()) {
+      g.classList.toggle("is-selected", nid === zoneId);
+    }
+
+    const lr = zInfo?.levelRange || node.levelRange || [1, 12];
+    const nightBadge = node.hasNightExclusive
+      ? `<span class="badge dragon">☾ มีมอนสเตอร์/ล่าค่าหัวกลางคืน</span>`
+      : "";
+    const questBadge = qCount > 0 ? `<span class="badge">เควสในโซน: ${qCount}</span>` : "";
+
+    detailBox.innerHTML = `
+      <div class="wmap-preview" style="background:linear-gradient(135deg, ${node.accent || "#1e293b"}, #0b0f18)">
+        <img src="${node.preview || `./assets/maps/bg_${zoneId}.png`}" alt="${node.label}" />
+      </div>
+      <div class="wmap-info">
+        <div class="wmap-info-title">
+          <strong>${zInfo?.name || node.label}</strong>
+          <span class="badge">${zInfo?.act || node.act}</span>
+          <span class="badge">Lv.${lr[0]}–${lr[1]}</span>
+          ${questBadge}
+          ${nightBadge}
+        </div>
+        <div class="desc">${node.desc || ""}</div>
+      </div>
+      <div class="wmap-info-actions"></div>
+    `;
+
+    const prevImg = detailBox.querySelector(".wmap-preview img");
+    if (prevImg) {
+      prevImg.onerror = () => {
+        prevImg.remove();
+        const box = detailBox.querySelector(".wmap-preview");
+        if (box) {
+          box.style.display = "flex";
+          box.style.alignItems = "center";
+          box.style.justifyContent = "center";
+          box.style.fontSize = "11px";
+          box.style.color = "#fcd34d";
+          box.textContent = node.act;
+        }
+      };
+    }
+
+    const travelBtn = document.createElement("button");
+    travelBtn.className = isHere ? "small btn-primary" : "small btn-accent";
+    travelBtn.textContent = isHere ? "อยู่ที่นี่" : "เดินทางไปยังโซนนี้";
+    travelBtn.disabled = isHere;
+    travelBtn.onclick = async () => {
+      if (isHere) return;
+      audio.playSfx("menu_confirm");
+      travelBtn.disabled = true;
+      travelBtn.textContent = "กำลังเดินทาง...";
+      const from = curNode;
+      const to = node;
+      const start = performance.now();
+      const dur = 420;
+      await new Promise((resolve) => {
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / dur);
+          const ease = t * (2 - t);
+          const ax = from.x + (to.x - from.x) * ease + 28;
+          const ay = from.y + (to.y - from.y) * ease - 26 - Math.sin(t * Math.PI) * 18;
+          airshipG.setAttribute("transform", `translate(${ax.toFixed(1)}, ${ay.toFixed(1)})`);
+          if (t < 1) requestAnimationFrame(step);
+          else resolve();
+        };
+        requestAnimationFrame(step);
+      });
+      state.zone = targetZoneIndex;
+      await state.mapLoader.loadZone(targetZoneIndex);
       state.player.x = state.mapLoader.currentMap.spawn.x;
       state.player.y = state.mapLoader.currentMap.spawn.y;
       refreshHud();
       ui.closeModal();
-      ui.toast(`เดินทางสู่ ${z.name}`);
+      ui.toast(`เดินทางสู่ ${zInfo?.name || node.label}`);
     };
-    row.appendChild(btn);
-    wrap.appendChild(row);
+    detailBox.querySelector(".wmap-info-actions").appendChild(travelBtn);
+  };
+
+  for (const node of wmap.nodes || []) {
+    const isHere = node.id === currentZoneId;
+    const g = mk("g", {
+      class: `wmap-node${isHere ? " is-current" : ""}${node.id === currentSelected ? " is-selected" : ""}`,
+      transform: `translate(${node.x}, ${node.y})`,
+      "data-zone-id": node.id
+    });
+
+    if (isNight && node.hasNightExclusive) {
+      g.appendChild(mk("circle", { cx: 0, cy: 0, r: 28, fill: "#f59e0b", opacity: 0.22 }));
+    }
+    if (isHere) {
+      g.appendChild(mk("circle", { cx: 0, cy: 0, r: 22, class: "wmap-pulse-ring", fill: "none", stroke: "#fde047", "stroke-width": 2.5 }));
+    }
+    g.appendChild(mk("circle", { cx: 0, cy: 0, r: 15, fill: node.accent || "#334155", stroke: isHere ? "#fde047" : node.color, "stroke-width": isHere ? 3.5 : 2.5 }));
+    g.appendChild(mk("circle", { cx: 0, cy: 0, r: 6, fill: node.color }));
+
+    // Labels under node (widened for clean moon badge padding)
+    const titleBg = mk("rect", { x: -88, y: 20, width: 176, height: 34, rx: 7, fill: "rgba(9,13,22,0.84)", stroke: isHere ? "#fde047" : "rgba(148,163,184,0.3)", "stroke-width": 1 });
+    const titleTxt = mk("text", { x: 0, y: 34, "text-anchor": "middle", fill: "#f8fafc", "font-size": 11, "font-weight": 700 });
+    titleTxt.textContent = node.label;
+    const subTxt = mk("text", { x: 0, y: 48, "text-anchor": "middle", fill: "#fcd34d", "font-size": 9.5, "font-weight": 600 });
+    subTxt.textContent = `${node.act} • Lv.${node.levelRange[0]}–${node.levelRange[1]}${node.hasNightExclusive ? " • ☾" : ""}`;
+    g.appendChild(titleBg);
+    g.appendChild(titleTxt);
+    g.appendChild(subTxt);
+
+    g.onclick = () => {
+      audio.playSfx("menu_move");
+      renderDetail(node.id);
+    };
+    nodeGroups.set(node.id, g);
+    svg.appendChild(g);
   }
-  ui.openModal("แผนที่โลก — 6 โซนหลัก (ผูกกับกลางวัน/กลางคืน)", wrap);
+
+  svg.appendChild(airshipG);
+  stage.appendChild(svg);
+  wrap.appendChild(stage);
+  wrap.appendChild(detailBox);
+  renderDetail(currentSelected);
+
+  ui.openModal(wmap.title || "แผนที่โลก — 6 โซนหลัก", wrap);
 }
 
 function openEquipmentModal(selectedCharId = "hero") {
