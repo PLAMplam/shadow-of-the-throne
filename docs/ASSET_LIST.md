@@ -43,7 +43,7 @@
 | 17 | `goblin_scout` | ก็อบลินสอดแนม (Goblin Scout) | `zone1_castle_woods` | `any` | 3 | `assets/sprites/enemies/goblin_scout.png` | [x] Ready |
 | 18 | `cavern_bat_rat` | ค้างคาวหนูถ้ำ (Cavern Bat-Rat) | `zone1_castle_woods` | `any` | 4 | `assets/sprites/enemies/cavern_bat_rat.png` | [x] Ready |
 | 19 | `poisonous_mushroom` | เห็ดพิษ (Poisonous Mushroom) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/poisonous_mushroom.png` | [x] Ready |
-| 20 | `mine_slime` | สไลม์เหมือง (Mine Slime) | `zone2_mines_ice` | `any` | 13 | `assets/sprites/enemies/mine_slime.png` | [ ] |
+| 20 | `mine_slime` | สไลม์เหมือง (Mine Slime) | `zone2_mines_ice` | `any` | 13 | `assets/sprites/enemies/mine_slime.png` | [x] Ready |
 | 21 | `dark_guard_patrol` | สายตรวจเกราะทมิฬ (Dark Guard Patrol) | `zone5_volcano_ruin` | `any` | 56 | `assets/sprites/enemies/dark_guard_patrol.png` | [ ] |
 | 22 | `gargoyle_pup` | ลูกการ์กอยล์ (Gargoyle Pup) | `zone3_sky_seals` | `any` | 24 | `assets/sprites/enemies/gargoyle_pup.png` | [ ] |
 | 23 | `ashen_skeleton` | โครงกระดูกเถ้าถ่าน (Ashen Skeleton) | `zone5_volcano_ruin` | `any` | 54 | `assets/sprites/enemies/ashen_skeleton.png` | [ ] |
@@ -54,7 +54,7 @@
 | 28 | `mist_woods_spider` | แมงมุมป่าหมอก (Mist Woods Spider) | `zone1_castle_woods` | `any` | 7 | `assets/sprites/enemies/mist_woods_spider.png` | [x] Ready |
 | 29 | `skeleton_archer` | โครงกระดูกพลธนู (Skeleton Archer) | `zone4_sea_ruins` | `any` | 38 | `assets/sprites/enemies/skeleton_archer.png` | [ ] |
 | 30 | `flying_imp` | อิมป์บิน (Flying Imp) | `zone3_sky_seals` | `any` | 23 | `assets/sprites/enemies/flying_imp.png` | [ ] |
-| 31 | `bandit_archer` | โจรพลธนู (Bandit Archer) | `zone2_mines_ice` | `any` | 15 | `assets/sprites/enemies/bandit_archer.png` | [ ] |
+| 31 | `bandit_archer` | โจรพลธนู (Bandit Archer) | `zone2_mines_ice` | `any` | 15 | `assets/sprites/enemies/bandit_archer.png` | [x] Ready |
 | 32 | `mud_goo` | เมือกโคลน (Mud Goo) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/mud_goo.png` | [x] Ready |
 | 33 | `stray_wolfhound` | หมาป่าจรจัด (Stray Wolfhound) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/stray_wolfhound.png` | [x] Ready |
 | 34 | `dark_cult_acolyte` | ผู้ติดตามลัทธิมืด (Dark Cult Acolyte) | `zone4_sea_ruins` | `any` | 42 | `assets/sprites/enemies/dark_cult_acolyte.png` | [ ] |
