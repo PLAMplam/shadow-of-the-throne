@@ -107,9 +107,9 @@ async function init() {
   try {
     const [partyJson, enemiesDb, skills, items, quests, lbJson, ultJson] = await Promise.all([
       fetch("data/party.json").then((r) => r.json()),
-      fetch("data/enemies.json").then((r) => r.json()),
+      fetch("data/enemies.json?v=2").then((r) => r.json()),
       fetch("data/skills.json").then((r) => r.json()),
-      fetch("data/items.json").then((r) => r.json()),
+      fetch("data/items.json?v=2").then((r) => r.json()),
       fetch("data/quests.json").then((r) => r.json()),
       fetch("data/limit_breaks.json").then((r) => r.json()),
       fetch("data/enrage_ultimates.json").then((r) => r.json())
@@ -457,15 +457,22 @@ function handleBattleEnd(outcome) {
     }
     state.gold += outcome.gold;
     state.exp += outcome.exp;
-    if (state.exp >= state.level * 120) {
+    let levelsGained = 0;
+    let nextReq = Math.round(100 * (state.level ** 1.35));
+    while (state.exp >= nextReq && levelsGained < 20) {
+      state.exp -= nextReq;
       state.level += 1;
+      levelsGained += 1;
+      nextReq = Math.round(100 * (state.level ** 1.35));
+    }
+    if (levelsGained > 0) {
       for (const m of state.partyRoster) {
         m.level = state.level;
         applyEffectiveStats(m, state.items);
         m.hp = m.maxHp;
         m.mp = m.maxMp;
       }
-      ui.toast(`เลเวลอัป! Lv.${state.level} ทั้งปาร์ตี้!`);
+      ui.toast(`เลเวลอัป! Lv.${state.level} ทั้งปาร์ตี้! (+${levelsGained} Lv)`);
     } else {
       ui.toast(`ชนะ! +${outcome.exp} EXP, +${outcome.gold}G`);
     }

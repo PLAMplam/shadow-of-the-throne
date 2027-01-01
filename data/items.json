@@ -10,6 +10,8 @@
   ],
   "weapons": [
     { "id": "wp_squire_sword", "name_th": "ดาบทหารฝึกหัด", "owner": "hero", "atk": 12, "price": 100 },
+    { "id": "wp_iron_claymore", "name_th": "ดาบเหล็กกล้าเริ่มต้น", "owner": "seth", "atk": 14, "def": 2, "price": 140 },
+    { "id": "wp_oak_staff", "name_th": "คทาไม้โอ๊ก", "owner": "elena", "mag": 12, "mp": 10, "price": 110 },
     { "id": "wp_dawn_oath", "name_th": "ดาบรุ่งอรุณนิรันดร์", "owner": "hero", "atk": 145, "mag": 35, "element": "light_fire", "price": 0 },
     { "id": "wp_vanguard_greatsword", "name_th": "ดาบใหญ่ราชสำนัก", "owner": "seth", "atk": 148, "def": 10, "element": "physical_dark", "price": 0 },
     { "id": "wp_sun_crown_staff", "name_th": "คทามงกุฎสุริยัน", "owner": "elena", "mag": 120, "mp": 30, "element": "light", "price": 0 },

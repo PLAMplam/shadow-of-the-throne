@@ -35,12 +35,13 @@ export function getUnitSpritePath(unit, useLateForm = false) {
  * @param {Object} unit - ตัวละครหรือบอสที่โดนโจมตี
  * @param {Number} damage - ความเสียหายที่ได้รับ
  */
-export function addRageOnDamage(unit, damage) {
+export function addRageOnDamage(unit, damage, isAoe = false) {
   if (!unit.maxRage) unit.maxRage = 100;
   if (unit.rage === undefined) unit.rage = 0;
 
   // คำนวณ % เกจที่ได้จากสัดส่วนเลือดที่เสียไป
-  let ratio = (damage / Math.max(1, unit.maxHp)) * 150;
+  let ratio = (damage / Math.max(1, unit.maxHp)) * 190;
+  if (isAoe) ratio *= 1.1;
 
   // ถ้าเลือดใกล้หมด (ต่ำกว่า 25%) จะโกรธง่ายขึ้น 1.5 เท่า
   const isCriticalHp = (unit.hp / Math.max(1, unit.maxHp)) <= 0.25;
@@ -91,11 +92,12 @@ export class BattleEngine {
   }
 
   /** คำนวณเกจความโกรธ (Rage / Limit Break) เมื่อโดนโจมตี */
-  addRageOnDamage(unit, damage) {
+  addRageOnDamage(unit, damage, isAoe = false) {
     if (!unit.maxRage) unit.maxRage = 100;
     if (unit.rage === undefined) unit.rage = 0;
 
-    let gain = (damage / Math.max(1, unit.maxHp)) * 150;
+    let gain = (damage / Math.max(1, unit.maxHp)) * 190;
+    if (isAoe) gain *= 1.1;
     const isCriticalHp = unit.hp / Math.max(1, unit.maxHp) <= 0.25;
 
     if (isCriticalHp) {
@@ -413,7 +415,7 @@ export class BattleSystem {
     return dmg;
   }
 
-  applyDamageToPartyUnit(target, rawDmg, label = "") {
+  applyDamageToPartyUnit(target, rawDmg, label = "", isAoe = false) {
     const guardian = this.getGuardian();
     let dmg = rawDmg;
     const lowHpCover = guardian && target !== guardian && (target.hp / target.maxHp) < 0.3 && Math.random() < 0.3;
@@ -428,7 +430,7 @@ export class BattleSystem {
     }
     target.hp = Math.max(0, target.hp - dmg);
     const boostedDmg = Math.round(dmg * (target.rage_gain_mult || 1.0));
-    const rageRes = addRageOnDamage(target, boostedDmg);
+    const rageRes = addRageOnDamage(target, boostedDmg, isAoe);
     target.lb = target.rage;
     const c = this.getUnitCoords(target);
     this.triggerHitFlash(target, 0.14);
@@ -478,7 +480,7 @@ export class BattleSystem {
             const protectedByShield = this.sanctuaryShieldTurns > 0 || this.wingShieldTurns > 0 || p.defending;
             if (protectedByShield) {
               const dmg = this.calcDamage(enemy.atk, p.def, 1.35, p, "enemy");
-              this.applyDamageToPartyUnit(p, dmg, " (ต้านทาน!)");
+              this.applyDamageToPartyUnit(p, dmg, " (ต้านทาน!)", true);
             } else {
               const targetHp = Math.max(1, Math.floor(p.maxHp * 0.1));
               const diff = Math.max(0, p.hp - targetHp);
@@ -503,7 +505,7 @@ export class BattleSystem {
           }
           for (const p of targets) {
             const dmg = this.calcDamage(enemy.atk, p.def, ult.power_multiplier || 3.5, p, "enemy");
-            this.applyDamageToPartyUnit(p, dmg, "!!");
+            this.applyDamageToPartyUnit(p, dmg, "!!", true);
           }
           this.onBanner(`⚠ ${enemy.name} ปลดปล่อย [${ult.name_th}]!`);
         }
@@ -574,14 +576,14 @@ export class BattleSystem {
       // AoE ultimate + haste
       for (const p of living) {
         const dmg = this.calcDamage(enemy.atk, p.def, 1.1, p, "enemy", enemyElement);
-        this.applyDamageToPartyUnit(p, dmg);
+        this.applyDamageToPartyUnit(p, dmg, "", true);
       }
       enemy.atb = 25;
       this.onBanner(`${enemy.name} [SUPERBOSS] ปล่อยมหาเวทกวาดทั้งทีม!`);
     } else if ((tier === "storyboss" || tier === "midboss" || tier === "quest_boss" || tier === "bounty_boss") && Math.random() < 0.38) {
       for (const p of living) {
         const dmg = this.calcDamage(enemy.atk, p.def, 0.8, p, "enemy", enemyElement);
-        this.applyDamageToPartyUnit(p, dmg);
+        this.applyDamageToPartyUnit(p, dmg, "", true);
       }
       this.onBanner(`${enemy.name} [${tier.toUpperCase()}] โจมตีหมู่!`);
     } else if (tier === "elite" && Math.random() < 0.35) {

@@ -18,17 +18,18 @@
       "time_condition": "any",
       "level": 2,
       "stats": {
-        "hp": 45,
+        "hp": 75,
         "atk": 9,
         "def": 4,
         "mag": 3,
         "spd": 11
       },
       "weakness": [
-        "fire"
+        "fire",
+        "physical"
       ],
-      "exp": 12,
-      "gold": 8,
+      "exp": 18,
+      "gold": 12,
       "sprite": "assets/sprites/enemies/sewer_rat.png"
     },
     {
@@ -40,7 +41,7 @@
       "time_condition": "night_only",
       "level": 8,
       "stats": {
-        "hp": 110,
+        "hp": 200,
         "atk": 18,
         "def": 8,
         "mag": 6,
@@ -50,8 +51,8 @@
         "light",
         "fire"
       ],
-      "exp": 32,
-      "gold": 22,
+      "exp": 95,
+      "gold": 70,
       "sprite": "assets/sprites/enemies/moonshadow_wolf.png"
     },
     {
@@ -186,7 +187,8 @@
         "spd": 11
       },
       "weakness": [
-        "fire"
+        "lightning",
+        "dark"
       ],
       "exp": 40,
       "gold": 28,
@@ -208,6 +210,7 @@
         "spd": 11
       },
       "weakness": [
+        "lightning",
         "fire"
       ],
       "exp": 50,
@@ -230,7 +233,8 @@
         "spd": 11
       },
       "weakness": [
-        "fire"
+        "physical",
+        "dark"
       ],
       "exp": 60,
       "gold": 42,
@@ -252,7 +256,8 @@
         "spd": 11
       },
       "weakness": [
-        "fire"
+        "lightning",
+        "physical"
       ],
       "exp": 60,
       "gold": 42,
@@ -267,14 +272,15 @@
       "time_condition": "any",
       "level": 10,
       "stats": {
-        "hp": 440,
+        "hp": 320,
         "atk": 26,
         "def": 17,
         "mag": 15,
         "spd": 12
       },
       "weakness": [
-        "fire"
+        "lightning",
+        "dark"
       ],
       "exp": 100,
       "gold": 70,
@@ -384,7 +390,8 @@
         "spd": 10
       },
       "weakness": [
-        "fire"
+        "fire",
+        "physical"
       ],
       "exp": 30,
       "gold": 21,
@@ -406,7 +413,8 @@
         "spd": 11
       },
       "weakness": [
-        "fire"
+        "lightning",
+        "light"
       ],
       "exp": 40,
       "gold": 28,
@@ -428,7 +436,8 @@
         "spd": 11
       },
       "weakness": [
-        "fire"
+        "fire",
+        "ice"
       ],
       "exp": 60,
       "gold": 42,
@@ -582,7 +591,8 @@
         "spd": 11
       },
       "weakness": [
-        "fire"
+        "fire",
+        "ice"
       ],
       "exp": 50,
       "gold": 35,
@@ -619,14 +629,15 @@
       "time_condition": "any",
       "level": 7,
       "stats": {
-        "hp": 314,
+        "hp": 230,
         "atk": 20,
         "def": 12,
         "mag": 11,
         "spd": 11
       },
       "weakness": [
-        "fire"
+        "fire",
+        "lightning"
       ],
       "exp": 70,
       "gold": 49,
@@ -714,7 +725,8 @@
         "spd": 11
       },
       "weakness": [
-        "fire"
+        "ice",
+        "lightning"
       ],
       "exp": 50,
       "gold": 35,
@@ -736,7 +748,8 @@
         "spd": 11
       },
       "weakness": [
-        "fire"
+        "fire",
+        "physical"
       ],
       "exp": 60,
       "gold": 42,
@@ -795,14 +808,15 @@
       "time_condition": "any",
       "level": 7,
       "stats": {
-        "hp": 314,
+        "hp": 235,
         "atk": 20,
         "def": 12,
         "mag": 11,
         "spd": 11
       },
       "weakness": [
-        "fire"
+        "fire",
+        "ice"
       ],
       "exp": 70,
       "gold": 49,
@@ -824,6 +838,7 @@
         "spd": 11
       },
       "weakness": [
+        "light",
         "fire"
       ],
       "exp": 50,
@@ -839,14 +854,15 @@
       "time_condition": "any",
       "level": 8,
       "stats": {
-        "hp": 356,
+        "hp": 265,
         "atk": 22,
         "def": 14,
         "mag": 12,
         "spd": 12
       },
       "weakness": [
-        "fire"
+        "light",
+        "lightning"
       ],
       "exp": 80,
       "gold": 56,
@@ -861,14 +877,15 @@
       "time_condition": "any",
       "level": 9,
       "stats": {
-        "hp": 398,
+        "hp": 295,
         "atk": 24,
         "def": 15,
         "mag": 13,
         "spd": 12
       },
       "weakness": [
-        "fire"
+        "ice",
+        "light"
       ],
       "exp": 90,
       "gold": 63,
@@ -883,17 +900,18 @@
       "time_condition": "night_only",
       "level": 10,
       "stats": {
-        "hp": 440,
+        "hp": 340,
         "atk": 26,
         "def": 17,
         "mag": 15,
         "spd": 12
       },
       "weakness": [
-        "fire"
+        "ice",
+        "light"
       ],
-      "exp": 100,
-      "gold": 70,
+      "exp": 135,
+      "gold": 100,
       "sprite": "assets/sprites/enemies/lantern_wisp.png"
     },
     {
@@ -905,14 +923,15 @@
       "time_condition": "any",
       "level": 8,
       "stats": {
-        "hp": 356,
+        "hp": 260,
         "atk": 22,
         "def": 14,
         "mag": 12,
         "spd": 12
       },
       "weakness": [
-        "fire"
+        "fire",
+        "light"
       ],
       "exp": 80,
       "gold": 56,
@@ -1945,7 +1964,9 @@
         "charge_turns": 1,
         "power_multiplier": 2.2,
         "target": "single_highest_atk"
-      }
+      },
+      "exp": 260,
+      "gold": 280
     },
     {
       "id": "bloodthirsty_wyvern",
@@ -1973,7 +1994,9 @@
         "charge_turns": 1,
         "power_multiplier": 2.4,
         "target": "all_party"
-      }
+      },
+      "exp": 380,
+      "gold": 420
     },
     {
       "id": "brigand_captain_grim",
@@ -2165,7 +2188,9 @@
         "charge_turns": 1,
         "power_multiplier": 2.2,
         "target": "all_party"
-      }
+      },
+      "exp": 180,
+      "gold": 150
     },
     {
       "id": "cyclops_mine_warden",
