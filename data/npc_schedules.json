@@ -2,16 +2,23 @@
   "npc_schedules": {
     "meta": {
       "version": "1.1.0",
-      "description": "NPC Day/Night Schedule + Ambient Chatter (Eldoria Town — 16-bit Medieval Fantasy)",
+      "description": "NPC Day/Night Schedule + Ambient Chatter (Eldoria Town — 16-bit Medieval Fantasy JRPG)",
       "time_format": "HH:MM",
       "real_to_game_ratio": "1 real minute = 1 in-game hour",
+      "day_start": "06:00",
+      "day_end": "05:59",
       "periods": {
         "morning":   { "start": "06:00", "end": "11:59" },
         "afternoon": { "start": "12:00", "end": "17:59" },
         "evening":   { "start": "18:00", "end": "21:59" },
         "night":     { "start": "22:00", "end": "05:59" }
-      }
+      },
+      "bubble_icons": ["...", "♪", "!", "?", "z"],
+      "door_states": ["door_open", "door_closed", "door_locked"],
+      "facing_directions": ["up", "down", "left", "right"],
+      "coordinate_system": "tile (x, y) — 1 tile = 16px หรือ 32px ตาม tileset"
     },
+
     "npcs": [
       {
         "id": "npc_merchant_01",
@@ -38,7 +45,7 @@
             ]
           },
           "evening": {
-            "behavior": "ปิดร้าน + เดินกลับบ้าน + จุดตะเกียง",
+            "behavior": "ปิดร้าน + เดินกลับบ้าน + เปิดไฟ",
             "loop": false,
             "waypoints": [
               { "x": 14, "y": 12, "action": "close_shop", "facing": "down", "wait": 1.0, "state": { "shop_door": "door_closed", "bubble_icon": "..." } },
@@ -66,9 +73,21 @@
               "Marta: ข้าจะมาซื้อเสบียงไว้เผื่อคืนนี้ เห็นว่าหมอกลงจัดแถวชายป่า",
               "Bart: รีบกลับเข้าบ้านก่อนค่ำล่ะ ข่าวว่ามีเงาประหลาดโผล่มาอีกแล้ว"
             ]
+          },
+          {
+            "with": "npc_guard_01",
+            "location": "market_center",
+            "trigger_radius": 3,
+            "cooldown_seconds": 180,
+            "periods": ["afternoon"],
+            "lines": [
+              "Bart: Gareth วันนี้เดินตรวจทางไหนบ้างล่ะ",
+              "Gareth: วนรอบจัตุรัสตลาดกับประตูเหนือ ยังสงบดีอยู่"
+            ]
           }
         ]
       },
+
       {
         "id": "npc_blacksmith_01",
         "name": "Torin (ช่างตีเหล็ก)",
@@ -78,7 +97,7 @@
         "sprite": "smith_m_01",
         "schedules": {
           "morning": {
-            "behavior": "ก่อไฟเตาหลอม",
+            "behavior": "ก่อไฟ + เตรียมเตาหลอม",
             "loop": true,
             "waypoints": [
               { "x": 20, "y": 10, "action": "walk",        "facing": "right", "wait": 0 },
@@ -86,14 +105,14 @@
             ]
           },
           "afternoon": {
-            "behavior": "ตีดาบและซ่อมเกราะ",
+            "behavior": "ตีเหล็ก + รับงานซ่อม",
             "loop": true,
             "waypoints": [
               { "x": 22, "y": 12, "action": "hammer_anvil", "facing": "down", "wait": 4.0, "state": { "bubble_icon": "!" } }
             ]
           },
           "evening": {
-            "behavior": "ดับเตา + กลับบ้าน",
+            "behavior": "ดับเตา + กลับบ้าน + เปิดไฟ",
             "loop": false,
             "waypoints": [
               { "x": 22, "y": 10, "action": "stop_forge", "facing": "down", "wait": 1.0, "state": { "forge_light": "off", "bubble_icon": "..." } },
@@ -118,12 +137,13 @@
             "periods": ["afternoon"],
             "lines": [
               "Torin: ดาบเหล็กของเจ้าเป็นไงบ้าง Gareth ยังบิ่นอยู่ไหม",
-              "Gareth: ยังไหวอยู่ แต่คืนนี้ต้องไปเฝ้าประตูเหนือ ฝากลับคมให้ที",
-              "Torin: วางไว้เลย เย็นนี้มารับได้ก่อนพระอาทิตย์ตก"
+              "Gareth: ยังไหวอยู่ แต่ฝักเริ่มหลวม ฝากซ่อมให้ที",
+              "Torin: วางไว้ได้เลย เย็นนี้มารับได้ก่อนพระอาทิตย์ตก"
             ]
           }
         ]
       },
+
       {
         "id": "npc_villager_01",
         "name": "Marta (ชาวเมือง)",
@@ -140,7 +160,7 @@
             ]
           },
           "afternoon": {
-            "behavior": "จับจ่ายในตลาด + คุยข่าวลือ",
+            "behavior": "ไปตลาด + จับกลุ่มคุยกับเพื่อนบ้าน",
             "loop": true,
             "waypoints": [
               { "x": 12, "y": 12, "action": "walk",        "facing": "right", "wait": 0 },
@@ -165,6 +185,18 @@
         },
         "ambient_chatter": [
           {
+            "with": "npc_merchant_01",
+            "location": "market_center",
+            "trigger_radius": 3,
+            "cooldown_seconds": 120,
+            "periods": ["morning", "afternoon"],
+            "lines": [
+              "Marta: Bart วันนี้มีของสดอะไรเข้าเมืองบ้าง",
+              "Bart: มีขนมปังอบใหม่กับปลาจากแม่น้ำเมื่อเช้าเลย",
+              "Marta: เอาอย่างละหน่อยนะ เผื่อไว้ก่อนมืด"
+            ]
+          },
+          {
             "with": "npc_guard_01",
             "location": "market_center",
             "trigger_radius": 3,
@@ -178,6 +210,7 @@
           }
         ]
       },
+
       {
         "id": "npc_guard_01",
         "name": "Gareth (ทหารยาม)",
@@ -186,7 +219,7 @@
         "sprite": "guard_m_01",
         "schedules": {
           "morning": {
-            "behavior": "ยืนเวรประตูเหนือ",
+            "behavior": "เข้าเวรที่ประตูเหนือ",
             "loop": true,
             "waypoints": [
               { "x": 30, "y": 4, "action": "stand_guard", "facing": "down",  "wait": 8.0, "state": { "bubble_icon": "..." } },
@@ -194,7 +227,7 @@
             ]
           },
           "afternoon": {
-            "behavior": "เดินตรวจตลาด",
+            "behavior": "ตรวจตราตลาด + คุยกับชาวบ้าน",
             "loop": true,
             "waypoints": [
               { "x": 24, "y": 10, "action": "walk_patrol", "facing": "left", "wait": 0 },
@@ -202,7 +235,7 @@
             ]
           },
           "evening": {
-            "behavior": "จุดตะเกียงเริ่มกะดึก",
+            "behavior": "จุดตะเกียง + เริ่มเดินตรวจกลางคืน",
             "loop": true,
             "waypoints": [
               { "x": 30, "y": 4, "action": "light_lantern", "facing": "down", "wait": 1.5, "state": { "lantern": "on", "bubble_icon": "!" } },
@@ -210,8 +243,9 @@
             ]
           },
           "night": {
-            "behavior": "ถือตะเกียงเดินตรวจรอบเมือง",
+            "behavior": "เดินตรวจรอบเมืองถือตะเกียง (ไม่นอน)",
             "loop": true,
+            "note": "ยามเป็น NPC เดียวที่ sleep = false ในช่วงกลางคืน",
             "waypoints": [
               { "x": 8,  "y": 6,  "action": "walk_patrol", "facing": "left",  "wait": 2.0, "state": { "lantern": "on" } },
               { "x": 30, "y": 4,  "action": "walk_patrol", "facing": "up",    "wait": 2.0, "state": { "lantern": "on" } },
@@ -220,8 +254,28 @@
             ]
           }
         },
-        "ambient_chatter": []
+        "ambient_chatter": [
+          {
+            "with": "npc_blacksmith_01",
+            "location": "smithy_01",
+            "trigger_radius": 3,
+            "cooldown_seconds": 180,
+            "periods": ["afternoon"],
+            "lines": [
+              "Gareth: Torin ดาบข้าเริ่มฝืดแล้ว ช่วยดูหน่อยได้ไหม",
+              "Torin: เอามาดูสิ บ่ายนี้มีคิวสองเล่ม แต่ของทหารยามลัดคิวให้ก่อนได้",
+              "Gareth: ขอบใจมาก งั้นข้าฝากไว้ก่อนนะ"
+            ]
+          }
+        ]
       }
-    ]
+    ],
+
+    "notes": {
+      "state_priority": "state ใน waypoint ทีหลังจะ override ของเดิม (เช่น เปิดร้านตอนเช้า → ปิดร้านตอนเย็น)",
+      "ambient_chatter_trigger": "เมื่อ NPC 2 ตัวอยู่ห่างกัน <= trigger_radius และ period ตรงกัน → สุ่มเล่น lines ตาม cooldown_seconds",
+      "night_guard_exception": "npc_guard_01 ไม่มี action 'sleep' ในช่วง night — ใช้ walk_patrol วน loop แทน",
+      "extension_hint": "เพิ่ม NPC ใหม่ = คัดลอก structure 1 ตัวใน 'npcs' แล้วแก้ id/sprite/schedules ให้ตรงกับ map"
+    }
   }
 }
