@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shadow of the Throne &amp; Wings of Flame — เงาบัลลังก์กับปีกเพลิง</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d12'/%3E%3Cpath d='M16 5l9 18H7z' fill='%23f59e0b' stroke='%23d4af6a' stroke-width='2'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <div id="app">
@@ -57,8 +57,15 @@
 
         <!-- Cutscene / Dialog Box -->
         <div id="dialog-overlay" class="dialog-box hidden">
-          <div class="dialog-speaker" id="dialog-speaker">???</div>
-          <div class="dialog-text" id="dialog-text">...</div>
+          <div class="dialog-layout">
+            <div id="dialog-portrait-wrap" class="dialog-portrait hidden">
+              <img id="dialog-portrait" src="" alt="" />
+            </div>
+            <div class="dialog-content">
+              <div class="dialog-speaker" id="dialog-speaker">???</div>
+              <div class="dialog-text" id="dialog-text">...</div>
+            </div>
+          </div>
           <div class="dialog-footer">
             <span id="dialog-meta" class="muted">Act 1</span>
             <div class="dialog-btns">
@@ -126,6 +133,6 @@
     </div>
   </div>
 
-  <script type="module" src="engine/main.js?v=15"></script>
+  <script type="module" src="engine/main.js?v=17"></script>
 </body>
 </html>

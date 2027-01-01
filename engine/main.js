@@ -2,6 +2,7 @@ import { MapLoader } from "./map_loader.js";
 import { BattleSystem, getUnitSpritePath, loadSprite } from "./battle.js";
 import { UIController } from "./ui.js";
 import { audio } from "./audio.js";
+import { NpcSystem } from "./npc_system.js";
 import {
   EQUIP_SLOTS,
   getEquippableItems,
@@ -87,11 +88,13 @@ function getActiveParty() {
 
 function refreshHud() {
   if (!state.mapLoader?.currentMap) return;
-  ui.updateHud(state.mapLoader.currentMap.name, state.mapLoader.currentMap.act, state.gold, state.timeOfDay);
+  const clock = state.npcSystem ? state.npcSystem.getClockText() : "";
+  ui.updateHud(state.mapLoader.currentMap.name, state.mapLoader.currentMap.act, state.gold, state.timeOfDay, clock);
 }
 
 function toggleTimeOfDay() {
   state.timeOfDay = state.timeOfDay === "day" ? "night" : "day";
+  if (state.npcSystem) state.npcSystem.syncToTimeOfDay(state.timeOfDay);
   refreshHud();
   audio.playSfx("menu_move");
   if (state.mode === "EXPLORE") {
@@ -115,6 +118,8 @@ async function init() {
     const partyList = Array.isArray(partyJson) ? partyJson : (partyJson.party || []);
     state.partyRoster = partyList.map(buildMemberRuntime);
     state.enemiesDb = enemiesDb;
+    state.npcSystem = new NpcSystem();
+    state.npcSystem.load("./data/npc_schedules.json");
 
     // Normalize skills.json (supports both array and { skills, limit_breaks, dual_techs, triple_techs })
     const rawSkills = Array.isArray(skills) ? skills : (skills.skills || []);
@@ -330,7 +335,8 @@ async function playCutscene(file, onDone = null) {
 function showCurrentLine() {
   const line = state.cutscene.lines[state.cutscene.idx];
   if (!line) return finishCutscene();
-  ui.showDialog(line.speaker, line.text, state.cutscene.act);
+  const portraitUrl = line.portrait ? `./${line.portrait.replace(/^\.\//, "")}` : "";
+  ui.showDialog(line.speaker, line.text, state.cutscene.act, portraitUrl);
 }
 
 async function finishCutscene() {
@@ -1151,9 +1157,10 @@ async function openZoneModal(selectedZoneId = null) {
 
     const lr = zInfo?.levelRange || node.levelRange || [1, 12];
     const nightBadge = node.hasNightExclusive
-      ? `<span class="badge dragon">☾ มีมอนสเตอร์/ล่าค่าหัวกลางคืน</span>`
+      ? `<span class="badge dragon">☾ กลางคืน</span>`
       : "";
-    const questBadge = qCount > 0 ? `<span class="badge">เควสในโซน: ${qCount}</span>` : "";
+    const metaParts = [`Lv.${lr[0]}–${lr[1]}`];
+    if (qCount > 0) metaParts.push(`เควสในโซน: ${qCount}`);
 
     detailBox.innerHTML = `
       <div class="wmap-preview" style="background:linear-gradient(135deg, ${node.accent || "#1e293b"}, #0b0f18)">
@@ -1163,10 +1170,9 @@ async function openZoneModal(selectedZoneId = null) {
         <div class="wmap-info-title">
           <strong>${zInfo?.name || node.label}</strong>
           <span class="badge">${zInfo?.act || node.act}</span>
-          <span class="badge">Lv.${lr[0]}–${lr[1]}</span>
-          ${questBadge}
           ${nightBadge}
         </div>
+        <div class="muted" style="font-size:12px;margin-bottom:2px;font-variant-numeric:tabular-nums">${metaParts.join(" • ")}</div>
         <div class="desc">${node.desc || ""}</div>
       </div>
       <div class="wmap-info-actions"></div>
@@ -1262,8 +1268,39 @@ async function openZoneModal(selectedZoneId = null) {
   svg.appendChild(airshipG);
   stage.appendChild(svg);
   wrap.appendChild(stage);
+
+  // Mobile-friendly Quick Zone Switcher pill strip
+  const quickStrip = document.createElement("div");
+  quickStrip.className = "wmap-quick-switcher";
+  const quickBtns = new Map();
+  const syncQuickActive = (zid) => {
+    for (const [id, qb] of quickBtns.entries()) {
+      qb.classList.toggle("is-selected", id === zid);
+    }
+  };
+  for (const node of wmap.nodes || []) {
+    const qb = document.createElement("button");
+    qb.className = `wmap-quick-btn${node.id === currentSelected ? " is-selected" : ""}`;
+    qb.textContent = `${node.act}: ${node.label.split(" ")[0]}`;
+    qb.onclick = () => {
+      audio.playSfx("menu_move");
+      renderDetail(node.id);
+      syncQuickActive(node.id);
+    };
+    quickBtns.set(node.id, qb);
+    quickStrip.appendChild(qb);
+  }
+  for (const [nid, g] of nodeGroups.entries()) {
+    const origClick = g.onclick;
+    g.onclick = () => {
+      if (origClick) origClick();
+      syncQuickActive(nid);
+    };
+  }
+  wrap.appendChild(quickStrip);
   wrap.appendChild(detailBox);
   renderDetail(currentSelected);
+  syncQuickActive(currentSelected);
 
   ui.openModal(wmap.title || "แผนที่โลก — 6 โซนหลัก", wrap);
 }
@@ -1609,6 +1646,19 @@ function bindEvents() {
 function update(dt) {
   state.time += dt;
   if (state.mode === "EXPLORE") {
+    const modalOpen = !ui.el.modalOverlay?.classList.contains("hidden");
+    if (!modalOpen && state.npcSystem && state.mapLoader?.currentMap) {
+      const prevClock = state.npcSystem.getClockText();
+      state.npcSystem.update(dt, state.player, state.mapLoader.currentMap, (period) => {
+        const nextTod = period === "night" ? "night" : "day";
+        if (nextTod !== state.timeOfDay) {
+          state.timeOfDay = nextTod;
+          audio.playBgm("explore", { isNight: nextTod === "night" });
+        }
+        refreshHud();
+      });
+      if (state.npcSystem.getClockText() !== prevClock) refreshHud();
+    }
     state.player.moveCooldown = Math.max(0, state.player.moveCooldown - dt);
     if (state.player.moveCooldown <= 0) {
       if (state.keys.has("arrowup") || state.keys.has("w")) tryMove(0, -1);
@@ -1669,6 +1719,11 @@ function renderExplore() {
   if (state.timeOfDay === "night") {
     ctx.fillStyle = "rgba(10, 18, 42, 0.42)";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  // Eldoria Town NPCs (Zone 1 schedules & ambient chatter bubbles)
+  if (state.npcSystem && (map.id === "zone1_castle_woods" || Number(state.zone) === 1)) {
+    state.npcSystem.render(ctx, map, tw, th, state.time);
   }
 
   // Player (Chrono-style thick clean outline)

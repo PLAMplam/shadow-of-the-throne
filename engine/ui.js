@@ -15,6 +15,8 @@ export class UIController {
       hudDrawer: document.getElementById("hud-drawer"),
       hintBar: document.getElementById("hint-bar"),
       dialogOverlay: document.getElementById("dialog-overlay"),
+      dialogPortraitWrap: document.getElementById("dialog-portrait-wrap"),
+      dialogPortrait: document.getElementById("dialog-portrait"),
       dialogSpeaker: document.getElementById("dialog-speaker"),
       dialogText: document.getElementById("dialog-text"),
       dialogMeta: document.getElementById("dialog-meta"),
@@ -78,18 +80,29 @@ export class UIController {
     if (mode !== "BATTLE") this.hideSubPanel();
   }
 
-  updateHud(zoneName, actName, gold, timeOfDay = "day") {
+  updateHud(zoneName, actName, gold, timeOfDay = "day", clockText = "") {
     this.el.hudZone.textContent = zoneName;
     this.el.hudAct.textContent = `${actName} • ${gold}G`;
     if (this.el.hudTime) {
-      this.el.hudTime.textContent = timeOfDay === "night" ? "☾ กลางคืน" : "☀ กลางวัน";
+      const clock = clockText ? ` ${clockText}` : "";
+      this.el.hudTime.textContent = (timeOfDay === "night" ? "☾ กลางคืน" : "☀ กลางวัน") + clock;
     }
   }
 
-  showDialog(speaker, text, meta) {
+  showDialog(speaker, text, meta, portraitUrl = "") {
     this.el.dialogSpeaker.textContent = speaker;
     this.el.dialogText.textContent = text;
     this.el.dialogMeta.textContent = meta || "";
+    if (this.el.dialogPortraitWrap && this.el.dialogPortrait) {
+      if (portraitUrl) {
+        this.el.dialogPortrait.src = portraitUrl;
+        this.el.dialogPortrait.alt = speaker || "";
+        this.el.dialogPortraitWrap.classList.remove("hidden");
+        this.el.dialogPortrait.onerror = () => this.el.dialogPortraitWrap.classList.add("hidden");
+      } else {
+        this.el.dialogPortraitWrap.classList.add("hidden");
+      }
+    }
   }
 
   setBanner(text) {
