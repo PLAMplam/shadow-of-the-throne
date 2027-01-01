@@ -1,0 +1,227 @@
+{
+  "npc_schedules": {
+    "meta": {
+      "version": "1.1.0",
+      "description": "NPC Day/Night Schedule + Ambient Chatter (Eldoria Town — 16-bit Medieval Fantasy)",
+      "time_format": "HH:MM",
+      "real_to_game_ratio": "1 real minute = 1 in-game hour",
+      "periods": {
+        "morning":   { "start": "06:00", "end": "11:59" },
+        "afternoon": { "start": "12:00", "end": "17:59" },
+        "evening":   { "start": "18:00", "end": "21:59" },
+        "night":     { "start": "22:00", "end": "05:59" }
+      }
+    },
+    "npcs": [
+      {
+        "id": "npc_merchant_01",
+        "name": "Bart (พ่อค้าของชำ)",
+        "role": "merchant",
+        "home_id": "house_market_01",
+        "shop_id": "shop_general_01",
+        "sprite": "merchant_m_01",
+        "schedules": {
+          "morning": {
+            "behavior": "เปิดร้าน + กวาดหน้าร้าน",
+            "loop": true,
+            "waypoints": [
+              { "x": 10, "y": 8,  "action": "walk",        "facing": "down", "wait": 0 },
+              { "x": 12, "y": 10, "action": "sweep_floor", "facing": "down", "wait": 3.0, "state": { "bubble_icon": "..." } },
+              { "x": 14, "y": 12, "action": "open_shop",   "facing": "down", "wait": 1.0, "state": { "shop_door": "door_open", "bubble_icon": "♪" } }
+            ]
+          },
+          "afternoon": {
+            "behavior": "ขายของที่จัตุรัสตลาด",
+            "loop": true,
+            "waypoints": [
+              { "x": 14, "y": 12, "action": "idle_sell", "facing": "down", "wait": 6.0, "state": { "shop_door": "door_open" } }
+            ]
+          },
+          "evening": {
+            "behavior": "ปิดร้าน + เดินกลับบ้าน + จุดตะเกียง",
+            "loop": false,
+            "waypoints": [
+              { "x": 14, "y": 12, "action": "close_shop", "facing": "down", "wait": 1.0, "state": { "shop_door": "door_closed", "bubble_icon": "..." } },
+              { "x": 8,  "y": 8,  "action": "walk",       "facing": "left", "wait": 0 },
+              { "x": 6,  "y": 6,  "action": "enter_home", "facing": "up",   "wait": 0,   "state": { "home_light": "on" } }
+            ]
+          },
+          "night": {
+            "behavior": "นอนหลับ",
+            "loop": true,
+            "waypoints": [
+              { "x": 6, "y": 6, "action": "sleep", "facing": "down", "wait": 0, "state": { "home_light": "off", "bubble_icon": "z" } }
+            ]
+          }
+        },
+        "ambient_chatter": [
+          {
+            "with": "npc_villager_01",
+            "location": "market_center",
+            "trigger_radius": 3,
+            "cooldown_seconds": 120,
+            "periods": ["morning", "afternoon"],
+            "lines": [
+              "Bart: วันนี้มาแต่เช้าเลยนะ Marta",
+              "Marta: ข้าจะมาซื้อเสบียงไว้เผื่อคืนนี้ เห็นว่าหมอกลงจัดแถวชายป่า",
+              "Bart: รีบกลับเข้าบ้านก่อนค่ำล่ะ ข่าวว่ามีเงาประหลาดโผล่มาอีกแล้ว"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "npc_blacksmith_01",
+        "name": "Torin (ช่างตีเหล็ก)",
+        "role": "blacksmith",
+        "home_id": "house_smith_01",
+        "shop_id": "smithy_01",
+        "sprite": "smith_m_01",
+        "schedules": {
+          "morning": {
+            "behavior": "ก่อไฟเตาหลอม",
+            "loop": true,
+            "waypoints": [
+              { "x": 20, "y": 10, "action": "walk",        "facing": "right", "wait": 0 },
+              { "x": 22, "y": 10, "action": "start_forge", "facing": "down",  "wait": 2.0, "state": { "bubble_icon": "♪", "forge_light": "on" } }
+            ]
+          },
+          "afternoon": {
+            "behavior": "ตีดาบและซ่อมเกราะ",
+            "loop": true,
+            "waypoints": [
+              { "x": 22, "y": 12, "action": "hammer_anvil", "facing": "down", "wait": 4.0, "state": { "bubble_icon": "!" } }
+            ]
+          },
+          "evening": {
+            "behavior": "ดับเตา + กลับบ้าน",
+            "loop": false,
+            "waypoints": [
+              { "x": 22, "y": 10, "action": "stop_forge", "facing": "down", "wait": 1.0, "state": { "forge_light": "off", "bubble_icon": "..." } },
+              { "x": 18, "y": 6,  "action": "walk",       "facing": "left", "wait": 0 },
+              { "x": 16, "y": 5,  "action": "enter_home", "facing": "up",   "wait": 0,   "state": { "home_light": "on" } }
+            ]
+          },
+          "night": {
+            "behavior": "นอนหลับ",
+            "loop": true,
+            "waypoints": [
+              { "x": 16, "y": 5, "action": "sleep", "facing": "down", "wait": 0, "state": { "home_light": "off", "bubble_icon": "z" } }
+            ]
+          }
+        },
+        "ambient_chatter": [
+          {
+            "with": "npc_guard_01",
+            "location": "smithy_01",
+            "trigger_radius": 3,
+            "cooldown_seconds": 180,
+            "periods": ["afternoon"],
+            "lines": [
+              "Torin: ดาบเหล็กของเจ้าเป็นไงบ้าง Gareth ยังบิ่นอยู่ไหม",
+              "Gareth: ยังไหวอยู่ แต่คืนนี้ต้องไปเฝ้าประตูเหนือ ฝากลับคมให้ที",
+              "Torin: วางไว้เลย เย็นนี้มารับได้ก่อนพระอาทิตย์ตก"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "npc_villager_01",
+        "name": "Marta (ชาวเมือง)",
+        "role": "villager",
+        "home_id": "house_west_01",
+        "sprite": "villager_f_01",
+        "schedules": {
+          "morning": {
+            "behavior": "ตักน้ำ + กวาดลานบ้าน",
+            "loop": true,
+            "waypoints": [
+              { "x": 4, "y": 14, "action": "fetch_water", "facing": "down", "wait": 2.0, "state": { "bubble_icon": "♪" } },
+              { "x": 6, "y": 16, "action": "sweep_floor", "facing": "down", "wait": 3.0, "state": { "bubble_icon": "..." } }
+            ]
+          },
+          "afternoon": {
+            "behavior": "จับจ่ายในตลาด + คุยข่าวลือ",
+            "loop": true,
+            "waypoints": [
+              { "x": 12, "y": 12, "action": "walk",        "facing": "right", "wait": 0 },
+              { "x": 12, "y": 14, "action": "chat_gossip", "facing": "down",  "wait": 5.0, "state": { "bubble_icon": "♪" } }
+            ]
+          },
+          "evening": {
+            "behavior": "เตรียมมื้อค่ำ + ปิดประตูบ้าน + เปิดไฟ",
+            "loop": false,
+            "waypoints": [
+              { "x": 4, "y": 14, "action": "cook",       "facing": "down", "wait": 3.0, "state": { "bubble_icon": "♪" } },
+              { "x": 4, "y": 14, "action": "close_door", "facing": "up",   "wait": 0.5, "state": { "home_door": "door_closed", "home_light": "on" } }
+            ]
+          },
+          "night": {
+            "behavior": "นอนหลับ",
+            "loop": true,
+            "waypoints": [
+              { "x": 4, "y": 14, "action": "sleep", "facing": "down", "wait": 0, "state": { "home_light": "off", "bubble_icon": "z" } }
+            ]
+          }
+        },
+        "ambient_chatter": [
+          {
+            "with": "npc_guard_01",
+            "location": "market_center",
+            "trigger_radius": 3,
+            "cooldown_seconds": 240,
+            "periods": ["afternoon"],
+            "lines": [
+              "Marta: เมื่อคืนได้ยินเสียงหมาป่าหอนแถวป่าหมอกไหม Gareth",
+              "Gareth: ได้ยินสิ คืนนี้ข้าจะเพิ่มรอบเดินตรวจแถวประตูเมืองเอง",
+              "Marta: ขอบใจมากนะ ระวังตัวด้วยล่ะ"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "npc_guard_01",
+        "name": "Gareth (ทหารยาม)",
+        "role": "guard",
+        "home_id": "barracks_01",
+        "sprite": "guard_m_01",
+        "schedules": {
+          "morning": {
+            "behavior": "ยืนเวรประตูเหนือ",
+            "loop": true,
+            "waypoints": [
+              { "x": 30, "y": 4, "action": "stand_guard", "facing": "down",  "wait": 8.0, "state": { "bubble_icon": "..." } },
+              { "x": 34, "y": 4, "action": "walk_patrol", "facing": "right", "wait": 2.0, "state": { "bubble_icon": "♪" } }
+            ]
+          },
+          "afternoon": {
+            "behavior": "เดินตรวจตลาด",
+            "loop": true,
+            "waypoints": [
+              { "x": 24, "y": 10, "action": "walk_patrol", "facing": "left", "wait": 0 },
+              { "x": 12, "y": 12, "action": "chat_check",  "facing": "down", "wait": 4.0, "state": { "bubble_icon": "♪" } }
+            ]
+          },
+          "evening": {
+            "behavior": "จุดตะเกียงเริ่มกะดึก",
+            "loop": true,
+            "waypoints": [
+              { "x": 30, "y": 4, "action": "light_lantern", "facing": "down", "wait": 1.5, "state": { "lantern": "on", "bubble_icon": "!" } },
+              { "x": 24, "y": 8, "action": "walk_patrol",   "facing": "left", "wait": 3.0, "state": { "lantern": "on" } }
+            ]
+          },
+          "night": {
+            "behavior": "ถือตะเกียงเดินตรวจรอบเมือง",
+            "loop": true,
+            "waypoints": [
+              { "x": 8,  "y": 6,  "action": "walk_patrol", "facing": "left",  "wait": 2.0, "state": { "lantern": "on" } },
+              { "x": 30, "y": 4,  "action": "walk_patrol", "facing": "up",    "wait": 2.0, "state": { "lantern": "on" } },
+              { "x": 24, "y": 14, "action": "walk_patrol", "facing": "down",  "wait": 2.0, "state": { "lantern": "on" } },
+              { "x": 10, "y": 16, "action": "walk_patrol", "facing": "right", "wait": 2.0, "state": { "lantern": "on" } }
+            ]
+          }
+        },
+        "ambient_chatter": []
+      }
+    ]
+  }
+}

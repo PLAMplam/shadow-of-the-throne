@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shadow of the Throne &amp; Wings of Flame — เงาบัลลังก์กับปีกเพลิง</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d12'/%3E%3Cpath d='M16 5l9 18H7z' fill='%23f59e0b' stroke='%23d4af6a' stroke-width='2'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <div id="app">
@@ -24,14 +24,19 @@
             <span id="hud-time">☀ กลางวัน</span>
           </div>
           <div class="hud-actions">
+            <div class="hud-drawer-wrap">
+              <button id="btn-hud-drawer-toggle" class="btn-ghost" title="เปิดเมนูเสริม (I / U / S / P / Q)" aria-expanded="false">เมนู ☰</button>
+              <div id="hud-drawer" class="hud-drawer hidden" role="menu">
+                <button id="btn-menu" class="btn-ghost drawer-item" title="เมนู (I / Esc)">ไอเทม</button>
+                <button id="btn-equip" class="btn-ghost drawer-item" title="สวมใส่อุปกรณ์ (U)">อุปกรณ์</button>
+                <button id="btn-shop" class="btn-ghost drawer-item" title="ร้านค้า (S)">ร้านค้า</button>
+                <button id="btn-party" class="btn-ghost drawer-item" title="จัดทัพ (P)">จัดทัพ</button>
+                <button id="btn-quests" class="btn-ghost drawer-item" title="เควส (Q)">เควส</button>
+                <button id="btn-save" class="btn-ghost drawer-item" title="บันทึกเกม">เซฟ</button>
+              </div>
+            </div>
+            <button id="btn-zone-switch" class="btn-ghost" title="เปลี่ยนโซน (M)">แผนที่</button>
             <button id="btn-time-toggle" class="btn-ghost" title="สลับกลางวัน/กลางคืน (T)">สลับเวลา</button>
-            <button id="btn-menu" class="btn-ghost" title="เมนู (I / Esc)">ไอเทม</button>
-            <button id="btn-equip" class="btn-ghost" title="สวมใส่อุปกรณ์ (U)">อุปกรณ์</button>
-            <button id="btn-shop" class="btn-ghost" title="ร้านค้า (S)">ร้านค้า</button>
-            <button id="btn-party" class="btn-ghost" title="จัดทัพ (P)">จัดทัพ</button>
-            <button id="btn-quests" class="btn-ghost" title="เควส (Q)">เควส</button>
-            <button id="btn-zone-switch" class="btn-ghost" title="เปลี่ยนโซน (M)">โซน</button>
-            <button id="btn-save" class="btn-ghost" title="บันทึกเกม">เซฟ</button>
             <button id="btn-force-battle" class="btn-accent" title="ทดสอบการต่อสู้ (B)">ปะทะ!</button>
           </div>
         </div>
@@ -39,17 +44,13 @@
         <!-- Title Overlay -->
         <div id="title-screen" class="overlay">
           <div class="title-card">
-            <div class="eyebrow">CLASSIC 2D PIXEL-ART JRPG • CHRONO-STYLE</div>
             <h1>SHADOW OF THE THRONE</h1>
-            <div class="eyebrow" style="margin-top:4px;letter-spacing:0.22em;color:#f59e0b">&amp; WINGS OF FLAME</div>
+            <p class="subtitle-en">&amp; Wings of Flame</p>
             <p class="subtitle">เงาบัลลังก์กับปีกเพลิง</p>
             <div class="title-buttons">
               <button id="btn-start" class="btn-primary">เริ่มการผจญภัย</button>
               <button id="btn-continue" class="btn-secondary hidden">เล่นต่อ (Continue)</button>
               <button id="btn-skip-intro" class="btn-secondary">ข้ามไปสำรวจทันที</button>
-            </div>
-            <div class="title-meta">
-              <span>10 ตัวละคร (Infernus แนวหลัง)</span> • <span>76 มอนสเตอร์</span> • <span>29 บอส</span> • <span>6 โซน</span> • <span>4 องก์ + Post-Game</span>
             </div>
           </div>
         </div>
@@ -125,6 +126,6 @@
     </div>
   </div>
 
-  <script type="module" src="engine/main.js?v=14"></script>
+  <script type="module" src="engine/main.js?v=15"></script>
 </body>
 </html>

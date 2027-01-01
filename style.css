@@ -1016,5 +1016,236 @@ kbd {
   flex-shrink: 0;
 }
 
+/* Batch U1 + U2: 16-bit JRPG Remaster Typography, Borders, HUD Drawer & Mobile Layout */
+:root {
+  --text-sm: 13px;
+  --text-body: 15px;
+  --text-heading: 18px;
+  --ease-remaster: cubic-bezier(0.22, 1, 0.36, 1);
+  --border-remaster: 1px solid rgba(212, 175, 106, 0.62);
+  --shadow-remaster: inset 0 0 0 1px rgba(242, 213, 148, 0.18), 0 14px 36px rgba(0, 0, 0, 0.68);
+}
+
+button {
+  font-size: var(--text-sm);
+  transition: transform 140ms var(--ease-remaster), border-color 180ms var(--ease-remaster), background-color 180ms var(--ease-remaster);
+}
+
+.hud-pill,
+.party-row,
+.party-summary,
+.quest-summary,
+.wmap-detail,
+.battle-banner {
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-pill {
+  font-size: var(--text-sm);
+  border: var(--border-remaster);
+  box-shadow: inset 0 0 0 1px rgba(242, 213, 148, 0.14);
+}
+
+.hud-actions {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.hud-drawer-wrap {
+  position: relative;
+}
+
+.hud-drawer {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(12, 16, 25, 0.96);
+  border: var(--border-remaster);
+  box-shadow: var(--shadow-remaster);
+  backdrop-filter: blur(10px);
+}
+
+.hud-drawer .drawer-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: var(--text-sm);
+}
+
+.title-card,
+.dialog-box,
+.party-panel,
+.command-panel,
+.modal-card {
+  border: var(--border-remaster);
+  box-shadow: var(--shadow-remaster);
+}
+
+.subtitle-en {
+  margin-top: 6px;
+  font-size: var(--text-heading);
+  letter-spacing: 0.14em;
+  color: #f59e0b;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin-top: 8px;
+  font-size: var(--text-body);
+  color: #d7dde8;
+}
+
+.dialog-text {
+  font-size: var(--text-body);
+}
+
+.modal-header h2,
+.command-header {
+  font-size: var(--text-heading);
+}
+
+.party-row {
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 900px) {
+  html, body {
+    overflow-y: auto;
+    height: auto;
+    min-height: 100%;
+  }
+
+  #app {
+    place-items: start center;
+    padding: 8px;
+    height: auto;
+  }
+
+  .ratio-16x9 {
+    aspect-ratio: auto;
+    overflow: visible;
+    border-radius: 12px;
+  }
+
+  #game-canvas {
+    aspect-ratio: 16 / 9;
+    height: auto;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .hint-bar {
+    display: none !important;
+  }
+
+  .hud-bar {
+    position: static;
+    padding: 8px 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    background: rgba(12, 16, 25, 0.96);
+    border-top: 1px solid var(--border);
+  }
+
+  .hud-actions {
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .hud-actions > button,
+  .hud-drawer-wrap {
+    flex: 1;
+  }
+
+  .hud-drawer-wrap > button {
+    width: 100%;
+  }
+
+  .hud-drawer {
+    left: 0;
+    right: auto;
+  }
+
+  .audio-toggle {
+    top: 8px;
+    right: 8px;
+    width: 34px;
+    height: 32px;
+  }
+
+  .dialog-box {
+    position: static;
+    margin: 8px;
+    padding: 14px;
+  }
+
+  .battle-ui {
+    position: static;
+    padding: 8px;
+    gap: 8px;
+    background: rgba(10, 14, 22, 0.96);
+    border-top: 1px solid var(--border);
+  }
+
+  .battle-top {
+    padding-right: 0;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .battle-banner {
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .battle-bottom {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .party-row {
+    grid-template-columns: 102px 1fr 1fr 62px;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .title-card {
+    padding: 20px 18px;
+  }
+
+  .wmap-detail {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wmap-preview {
+    width: 100%;
+    height: 140px;
+    flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wmap-route,
+  .wmap-clouds,
+  .wmap-pulse-ring,
+  .wmap-airship-bob {
+    animation: none !important;
+  }
+
+  button,
+  .wmap-node {
+    transition: none !important;
+  }
+}
+
+
 
 

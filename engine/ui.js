@@ -11,6 +11,8 @@ export class UIController {
       hudZone: document.getElementById("hud-zone"),
       hudAct: document.getElementById("hud-act"),
       hudTime: document.getElementById("hud-time"),
+      hudDrawerToggle: document.getElementById("btn-hud-drawer-toggle"),
+      hudDrawer: document.getElementById("hud-drawer"),
       hintBar: document.getElementById("hint-bar"),
       dialogOverlay: document.getElementById("dialog-overlay"),
       dialogSpeaker: document.getElementById("dialog-speaker"),
@@ -28,6 +30,42 @@ export class UIController {
       modalBody: document.getElementById("modal-body"),
       toasts: document.getElementById("toast-container")
     };
+    this.initHudDrawer();
+  }
+
+  initHudDrawer() {
+    const toggle = this.el.hudDrawerToggle;
+    const drawer = this.el.hudDrawer;
+    if (!toggle || !drawer) return;
+
+    const closeDrawer = () => {
+      drawer.classList.add("hidden");
+      toggle.setAttribute("aria-expanded", "false");
+    };
+
+    toggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = drawer.classList.contains("hidden");
+      drawer.classList.toggle("hidden", !willOpen);
+      toggle.setAttribute("aria-expanded", String(willOpen));
+      audio.playSfx(willOpen ? "menu_confirm" : "menu_cancel");
+    });
+
+    drawer.addEventListener("click", (e) => {
+      if (e.target.closest("button")) closeDrawer();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!drawer.classList.contains("hidden") && !drawer.contains(e.target) && e.target !== toggle) {
+        closeDrawer();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDrawer();
+    });
+
+    this.closeHudDrawer = closeDrawer;
   }
 
   setMode(mode) {
@@ -36,6 +74,7 @@ export class UIController {
     this.el.hintBar.classList.toggle("hidden", mode !== "EXPLORE");
     this.el.dialogOverlay.classList.toggle("hidden", mode !== "CUTSCENE");
     this.el.battleUI.classList.toggle("hidden", mode !== "BATTLE");
+    if (mode !== "EXPLORE" && this.closeHudDrawer) this.closeHudDrawer();
     if (mode !== "BATTLE") this.hideSubPanel();
   }
 
