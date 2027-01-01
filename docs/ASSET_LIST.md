@@ -32,10 +32,10 @@
 | 6 | `flame_demon` | อสูรเพลิง (Flame Demon) | `zone5_volcano_ruin` | `any` | 64 | `assets/sprites/enemies/flame_demon.png` | [ ] |
 | 7 | `king_behemoth` | เบฮีมอธราชา (King Behemoth) | `zone6_spire_100f` | `any` | 88 | `assets/sprites/enemies/king_behemoth.png` | [ ] |
 | 8 | `royal_foot_soldier` | ทหารราบหลวง (Royal Foot Soldier) | `zone1_castle_woods` | `any` | 4 | `assets/sprites/enemies/royal_foot_soldier.png` | [x] Ready |
-| 9 | `castle_gate_guard` | ทหารยามประตูวัง (Castle Gate Guard) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/castle_gate_guard.png` | [ ] |
-| 10 | `royal_crossbowman` | พลหน้าไม้หลวง (Royal Crossbowman) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/royal_crossbowman.png` | [ ] |
-| 11 | `castle_patrol_infantry` | ทหารราบเดินตรวจ (Castle Patrol Infantry) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/castle_patrol_infantry.png` | [ ] |
-| 12 | `heavy_castle_lancer` | อัศวินทวนเกราะหนัก (Heavy Castle Lancer) | `zone1_castle_woods` | `any` | 10 | `assets/sprites/enemies/heavy_castle_lancer.png` | [ ] |
+| 9 | `castle_gate_guard` | ทหารยามประตูวัง (Castle Gate Guard) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/castle_gate_guard.png` | [x] Ready |
+| 10 | `royal_crossbowman` | พลหน้าไม้หลวง (Royal Crossbowman) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/royal_crossbowman.png` | [x] Ready |
+| 11 | `castle_patrol_infantry` | ทหารราบเดินตรวจ (Castle Patrol Infantry) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/castle_patrol_infantry.png` | [x] Ready |
+| 12 | `heavy_castle_lancer` | อัศวินทวนเกราะหนัก (Heavy Castle Lancer) | `zone1_castle_woods` | `any` | 10 | `assets/sprites/enemies/heavy_castle_lancer.png` | [x] Ready |
 | 13 | `royal_palace_sentry` | องครักษ์หลวงท้องพระโรง (Royal Palace Sentry) | `zone3_sky_seals` | `any` | 26 | `assets/sprites/enemies/royal_palace_sentry.png` | [ ] |
 | 14 | `castle_mage_guard` | จอมเวทพิทักษ์วัง (Castle Mage-Guard) | `zone3_sky_seals` | `any` | 27 | `assets/sprites/enemies/castle_mage_guard.png` | [ ] |
 | 15 | `malcor_black_guard` | องครักษ์ทมิฬของมาลคอร์ (Malcor's Black Guard) | `zone5_volcano_ruin` | `any` | 58 | `assets/sprites/enemies/malcor_black_guard.png` | [ ] |
@@ -49,14 +49,14 @@
 | 23 | `ashen_skeleton` | โครงกระดูกเถ้าถ่าน (Ashen Skeleton) | `zone5_volcano_ruin` | `any` | 54 | `assets/sprites/enemies/ashen_skeleton.png` | [ ] |
 | 24 | `dark_cultist` | สาวกลัทธิมืด (Dark Cultist) | `zone5_volcano_ruin` | `any` | 55 | `assets/sprites/enemies/dark_cultist.png` | [ ] |
 | 25 | `lava_hound` | หมาป่าลาวา (Lava Hound) | `zone5_volcano_ruin` | `any` | 57 | `assets/sprites/enemies/lava_hound.png` | [ ] |
-| 26 | `goblin_spearman` | ก็อบลินพลหอก (Goblin Spearman) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/goblin_spearman.png` | [ ] |
+| 26 | `goblin_spearman` | ก็อบลินพลหอก (Goblin Spearman) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/goblin_spearman.png` | [x] Ready |
 | 27 | `armored_beetle` | ด้วงเกราะเหล็ก (Armored Beetle) | `zone2_mines_ice` | `any` | 14 | `assets/sprites/enemies/armored_beetle.png` | [ ] |
 | 28 | `mist_woods_spider` | แมงมุมป่าหมอก (Mist Woods Spider) | `zone1_castle_woods` | `any` | 7 | `assets/sprites/enemies/mist_woods_spider.png` | [x] Ready |
 | 29 | `skeleton_archer` | โครงกระดูกพลธนู (Skeleton Archer) | `zone4_sea_ruins` | `any` | 38 | `assets/sprites/enemies/skeleton_archer.png` | [ ] |
 | 30 | `flying_imp` | อิมป์บิน (Flying Imp) | `zone3_sky_seals` | `any` | 23 | `assets/sprites/enemies/flying_imp.png` | [ ] |
 | 31 | `bandit_archer` | โจรพลธนู (Bandit Archer) | `zone2_mines_ice` | `any` | 15 | `assets/sprites/enemies/bandit_archer.png` | [ ] |
 | 32 | `mud_goo` | เมือกโคลน (Mud Goo) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/mud_goo.png` | [x] Ready |
-| 33 | `stray_wolfhound` | หมาป่าจรจัด (Stray Wolfhound) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/stray_wolfhound.png` | [ ] |
+| 33 | `stray_wolfhound` | หมาป่าจรจัด (Stray Wolfhound) | `zone1_castle_woods` | `any` | 6 | `assets/sprites/enemies/stray_wolfhound.png` | [x] Ready |
 | 34 | `dark_cult_acolyte` | ผู้ติดตามลัทธิมืด (Dark Cult Acolyte) | `zone4_sea_ruins` | `any` | 42 | `assets/sprites/enemies/dark_cult_acolyte.png` | [ ] |
 | 35 | `lava_scorpion` | แมงป่องลาวา (Lava Scorpion) | `zone5_volcano_ruin` | `any` | 59 | `assets/sprites/enemies/lava_scorpion.png` | [ ] |
 | 36 | `man_eater_vine` | ต้นไม้กินคน (Man-Eater Vine) | `zone1_castle_woods` | `any` | 7 | `assets/sprites/enemies/man_eater_vine.png` | [x] Ready |
