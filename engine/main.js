@@ -1744,6 +1744,181 @@ function renderExplore() {
   ctx.font = "bold 12px sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("Hero", px, py + 4);
+
+  // Batch V-HD2D: Dynamic evening/night lighting bloom & ambient particles
+  const period = getCurrentLightPeriod();
+  renderHd2dExploreBloom(map, tw, th, period);
+  renderAmbientParticles(period, false);
+}
+
+// ===== Batch V-HD2D: HD-2D Lite Dynamic Lighting & Ambient Particles =====
+const reducedMotionQuery = typeof window !== "undefined" && window.matchMedia
+  ? window.matchMedia("(prefers-reduced-motion: reduce)")
+  : null;
+
+const HD2D_PARTICLE_COUNT = 22;
+const hd2dParticles = Array.from({ length: HD2D_PARTICLE_COUNT }, (_, i) => ({
+  x: Math.random() * 1280,
+  y: Math.random() * 720,
+  vx: (Math.random() - 0.5) * 14,
+  vy: 8 + Math.random() * 12,
+  size: 1.8 + Math.random() * 2.8,
+  phase: Math.random() * Math.PI * 2,
+  isMist: i < 4
+}));
+
+function getCurrentLightPeriod() {
+  if (state.timeOfDay === "night") return "night";
+  if (state.npcSystem && typeof state.npcSystem.getPeriod === "function") {
+    return state.npcSystem.getPeriod();
+  }
+  return "morning";
+}
+
+function drawScreenGlow(x, y, radius, innerColor, midColor) {
+  const grad = ctx.createRadialGradient(x, y, 4, x, y, radius);
+  grad.addColorStop(0, innerColor);
+  grad.addColorStop(0.45, midColor);
+  grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function renderHd2dExploreBloom(map, tw, th, period) {
+  const isWarmNight = period === "evening" || period === "night";
+  if (!isWarmNight) return;
+  const isEldoria = map.id === "zone1_castle_woods" || Number(state.zone) === 1;
+  const t = state.time;
+
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+
+  if (isEldoria && state.npcSystem) {
+    const nightBoost = period === "night" ? 1.0 : 0.72;
+    const ls = state.npcSystem.lightStates || {};
+
+    // Gareth's moving lantern glow
+    const gareth = state.npcSystem.npcs?.find((n) => n.role === "guard" || n.id.includes("guard"));
+    if (gareth && (gareth.lanternOn || isWarmNight)) {
+      const gp = state.npcSystem.toMapCoords(gareth.worldX, gareth.worldY, map);
+      const pulse = 1 + Math.sin(t * 5.2) * 0.06;
+      drawScreenGlow(
+        gp.x * tw,
+        gp.y * th,
+        125 * pulse,
+        `rgba(255, 198, 98, ${(0.52 * nightBoost).toFixed(3)})`,
+        `rgba(249, 138, 42, ${(0.22 * nightBoost).toFixed(3)})`
+      );
+    }
+
+    // Torin's flickering forge glow ({ x: 22, y: 10 })
+    if (ls.forge_light === "on" || period === "evening") {
+      const fp = state.npcSystem.toMapCoords(22, 10, map);
+      const flicker = 1 + Math.sin(t * 7.5) * 0.1 + Math.sin(t * 13.1) * 0.05;
+      drawScreenGlow(
+        fp.x * tw,
+        fp.y * th,
+        135 * flicker,
+        `rgba(255, 148, 56, ${(0.56 * nightBoost).toFixed(3)})`,
+        `rgba(234, 88, 12, ${(0.24 * nightBoost).toFixed(3)})`
+      );
+    }
+
+    // House window warm spill (home_light: on)
+    if (ls.home_light === "on" || period === "evening") {
+      const windows = [
+        { x: 6, y: 6 },
+        { x: 16, y: 5 },
+        { x: 4, y: 14 }
+      ];
+      for (const w of windows) {
+        const wp = state.npcSystem.toMapCoords(w.x, w.y, map);
+        drawScreenGlow(
+          wp.x * tw,
+          wp.y * th,
+          92,
+          `rgba(255, 214, 130, ${(0.38 * nightBoost).toFixed(3)})`,
+          `rgba(245, 158, 11, ${(0.14 * nightBoost).toFixed(3)})`
+        );
+      }
+    }
+  } else if (period === "night") {
+    // Subtle moonlit camp/player rim bloom in other zones at night
+    const px = state.player.x * tw + tw / 2;
+    const py = state.player.y * th + th / 2;
+    drawScreenGlow(px, py, 110, "rgba(255, 208, 125, 0.28)", "rgba(245, 158, 11, 0.10)");
+  }
+
+  ctx.restore();
+}
+
+function renderHd2dBattleBloom(period) {
+  if (period !== "evening" && period !== "night") return;
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  const pulse = 1 + Math.sin(state.time * 2.4) * 0.05;
+  drawScreenGlow(canvas.width * 0.26, canvas.height * 0.45, 210 * pulse, "rgba(255, 168, 76, 0.16)", "rgba(234, 88, 12, 0.06)");
+  drawScreenGlow(canvas.width * 0.72, canvas.height * 0.42, 190 * pulse, "rgba(125, 165, 255, 0.14)", "rgba(56, 189, 248, 0.05)");
+  ctx.restore();
+}
+
+function updateAmbientParticles(dt) {
+  if (reducedMotionQuery?.matches) return;
+  const period = getCurrentLightPeriod();
+  const isNightLike = period === "evening" || period === "night";
+
+  for (const p of hd2dParticles) {
+    if (p.isMist) {
+      p.x += (isNightLike ? 12 : 6) * dt;
+      p.y += Math.sin(state.time * 0.4 + p.phase) * 3 * dt;
+    } else if (isNightLike) {
+      // Fireflies bob gently
+      p.x += Math.sin(state.time * 0.9 + p.phase) * 14 * dt + p.vx * 0.2 * dt;
+      p.y += Math.cos(state.time * 1.1 + p.phase * 1.3) * 10 * dt;
+    } else {
+      // Morning/Afternoon golden dust motes drift diagonally down
+      p.x += (6 + p.vx * 0.35) * dt;
+      p.y += p.vy * 0.75 * dt;
+    }
+
+    if (p.x > canvas.width + 80) p.x = -80;
+    if (p.x < -80) p.x = canvas.width + 80;
+    if (p.y > canvas.height + 40) p.y = -30;
+    if (p.y < -40) p.y = canvas.height + 30;
+  }
+}
+
+function renderAmbientParticles(period, isBattle) {
+  if (reducedMotionQuery?.matches) return;
+  const isNightLike = period === "evening" || period === "night";
+  const t = state.time;
+
+  ctx.save();
+  for (const p of hd2dParticles) {
+    if (p.isMist) {
+      if (!isNightLike) continue;
+      ctx.globalCompositeOperation = "screen";
+      const mistR = isBattle ? 180 : 145;
+      drawScreenGlow(p.x, canvas.height * 0.62 + (p.phase * 14) % 90, mistR, "rgba(155, 190, 235, 0.055)", "rgba(115, 150, 205, 0.025)");
+    } else if (isNightLike) {
+      ctx.globalCompositeOperation = "screen";
+      const alpha = 0.28 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.8 + p.phase));
+      ctx.fillStyle = `rgba(253, 224, 71, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.globalCompositeOperation = "lighter";
+      const alpha = 0.14 + 0.22 * (0.5 + 0.5 * Math.sin(t * 1.8 + p.phase));
+      ctx.fillStyle = `rgba(255, 228, 158, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 
 const bgCache = new Map();
@@ -2019,6 +2194,11 @@ function renderBattle() {
     ctx.restore();
   }
 
+  // Batch V-HD2D: Subtle evening/night battle bloom & ambient particles (behind damage numbers)
+  const battlePeriod = getCurrentLightPeriod();
+  renderHd2dBattleBloom(battlePeriod);
+  renderAmbientParticles(battlePeriod, true);
+
   // Styled floating damage / heal numbers
   for (const fx of state.battle.animEffects) {
     const ratio = fx.maxTimer ? fx.timer / fx.maxTimer : 1;
@@ -2052,6 +2232,7 @@ function loop(now) {
   if (state.mapLoader) {
     try {
       update(dt);
+      updateAmbientParticles(dt);
       render();
     } catch (err) {
       console.error("Game loop error:", err);
