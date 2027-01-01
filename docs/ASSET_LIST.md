@@ -112,8 +112,8 @@
 | 6 | `abyssal_kraken` | คราเคนแห่งร่องน้ำลึก (Abyssal Kraken) | `bounty_boss` | `zone4_sea_ruins` | 58 | `assets/sprites/bosses/abyssal_kraken.png` | [ ] |
 | 7 | `headless_rider` | ดูลาฮานขี่ม้าผี (Headless Rider) | `bounty_boss` | `zone4_sea_ruins` | 62 | `assets/sprites/bosses/headless_rider.png` | [ ] |
 | 8 | `elder_griffin` | กริฟฟอนทองคำบรรพกาล (Elder Griffin) | `bounty_boss` | `zone3_sky_seals` | 66 | `assets/sprites/bosses/elder_griffin.png` | [ ] |
-| 9 | `iron_jaw_gargoyle` | การ์กอยล์กรามเหล็ก (Iron-Jaw Gargoyle) | `midboss` | `zone1_castle_woods` | 9 | `assets/sprites/bosses/iron_jaw_gargoyle.png` | [ ] |
-| 10 | `bloodthirsty_wyvern` | ไวเวิร์นกระหายเลือด (Bloodthirsty Wyvern) | `midboss` | `zone1_castle_woods` | 12 | `assets/sprites/bosses/bloodthirsty_wyvern.png` | [ ] |
+| 9 | `iron_jaw_gargoyle` | การ์กอยล์กรามเหล็ก (Iron-Jaw Gargoyle) | `midboss` | `zone1_castle_woods` | 9 | `assets/sprites/bosses/iron_jaw_gargoyle.png` | [x] Ready |
+| 10 | `bloodthirsty_wyvern` | ไวเวิร์นกระหายเลือด (Bloodthirsty Wyvern) | `midboss` | `zone1_castle_woods` | 12 | `assets/sprites/bosses/bloodthirsty_wyvern.png` | [x] Ready |
 | 11 | `brigand_captain_grim` | กัปตันโจรสลัดบก กริม (Brigand Captain Grim) | `midboss` | `zone2_mines_ice` | 16 | `assets/sprites/bosses/brigand_captain_grim.png` | [ ] |
 | 12 | `corrupted_mechanist` | ช่างกลคลุ้มคลั่ง (Corrupted Mechanist) | `midboss` | `zone2_mines_ice` | 19 | `assets/sprites/bosses/corrupted_mechanist.png` | [ ] |
 | 13 | `frost_bane_chimera` | ไคเมร่าน้ำแข็ง (Frost-Bane Chimera) | `midboss` | `zone3_sky_seals` | 28 | `assets/sprites/bosses/frost_bane_chimera.png` | [ ] |
