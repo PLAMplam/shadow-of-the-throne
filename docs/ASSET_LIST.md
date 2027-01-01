@@ -25,7 +25,7 @@
 | # | ID | Name | Zone | Time | Lv | Sprite | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `sewer_rat` | หนูท่อกลายพันธุ์ (Sewer Rat) | `zone1_castle_woods` | `any` | 2 | `assets/sprites/enemies/sewer_rat.png` | [x] Ready |
-| 2 | `moonshadow_wolf` | หมาป่าเงาจันทร์ (Moonshadow Wolf) | `zone1_castle_woods` | `night_only` | 8 | `assets/sprites/enemies/moonshadow_wolf.png` | [ ] |
+| 2 | `moonshadow_wolf` | หมาป่าเงาจันทร์ (Moonshadow Wolf) | `zone1_castle_woods` | `night_only` | 8 | `assets/sprites/enemies/moonshadow_wolf.png` | [x] Ready |
 | 3 | `mine_golem` | โกเลมหินเหมือง (Mine Golem) | `zone2_mines_ice` | `any` | 16 | `assets/sprites/enemies/mine_golem.png` | [ ] |
 | 4 | `gale_wyvern` | ไวเวิร์นวายุ (Gale Wyvern) | `zone3_sky_seals` | `any` | 28 | `assets/sprites/enemies/gale_wyvern.png` | [ ] |
 | 5 | `cursed_siren` | ไซเรนเงือกต้องสาป (Cursed Siren) | `zone4_sea_ruins` | `any` | 44 | `assets/sprites/enemies/cursed_siren.png` | [ ] |
@@ -51,7 +51,7 @@
 | 25 | `lava_hound` | หมาป่าลาวา (Lava Hound) | `zone5_volcano_ruin` | `any` | 57 | `assets/sprites/enemies/lava_hound.png` | [ ] |
 | 26 | `goblin_spearman` | ก็อบลินพลหอก (Goblin Spearman) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/goblin_spearman.png` | [ ] |
 | 27 | `armored_beetle` | ด้วงเกราะเหล็ก (Armored Beetle) | `zone2_mines_ice` | `any` | 14 | `assets/sprites/enemies/armored_beetle.png` | [ ] |
-| 28 | `mist_woods_spider` | แมงมุมป่าหมอก (Mist Woods Spider) | `zone1_castle_woods` | `any` | 7 | `assets/sprites/enemies/mist_woods_spider.png` | [ ] |
+| 28 | `mist_woods_spider` | แมงมุมป่าหมอก (Mist Woods Spider) | `zone1_castle_woods` | `any` | 7 | `assets/sprites/enemies/mist_woods_spider.png` | [x] Ready |
 | 29 | `skeleton_archer` | โครงกระดูกพลธนู (Skeleton Archer) | `zone4_sea_ruins` | `any` | 38 | `assets/sprites/enemies/skeleton_archer.png` | [ ] |
 | 30 | `flying_imp` | อิมป์บิน (Flying Imp) | `zone3_sky_seals` | `any` | 23 | `assets/sprites/enemies/flying_imp.png` | [ ] |
 | 31 | `bandit_archer` | โจรพลธนู (Bandit Archer) | `zone2_mines_ice` | `any` | 15 | `assets/sprites/enemies/bandit_archer.png` | [ ] |
@@ -63,8 +63,8 @@
 | 37 | `vampire_bat` | ค้างคาวดูดเลือด (Vampire Bat) | `zone1_castle_woods` | `any` | 5 | `assets/sprites/enemies/vampire_bat.png` | [x] Ready |
 | 38 | `black_mercenary` | ทหารรับจ้างชุดดำ (Black Mercenary) | `zone1_castle_woods` | `any` | 8 | `assets/sprites/enemies/black_mercenary.png` | [x] Ready |
 | 39 | `venom_viper` | งูพิษเกล็ดเขียว (Venom Viper) | `zone1_castle_woods` | `any` | 9 | `assets/sprites/enemies/venom_viper.png` | [x] Ready |
-| 40 | `lantern_wisp` | ผีโคมไฟ (Lantern Wisp) | `zone1_castle_woods` | `night_only` | 10 | `assets/sprites/enemies/lantern_wisp.png` | [ ] |
-| 41 | `cursed_scarecrow` | หุ่นไล่กาต้องสาป (Cursed Scarecrow) | `zone1_castle_woods` | `any` | 8 | `assets/sprites/enemies/cursed_scarecrow.png` | [ ] |
+| 40 | `lantern_wisp` | ผีโคมไฟ (Lantern Wisp) | `zone1_castle_woods` | `night_only` | 10 | `assets/sprites/enemies/lantern_wisp.png` | [x] Ready |
+| 41 | `cursed_scarecrow` | หุ่นไล่กาต้องสาป (Cursed Scarecrow) | `zone1_castle_woods` | `any` | 8 | `assets/sprites/enemies/cursed_scarecrow.png` | [x] Ready |
 | 42 | `spectral_miner` | คนงานเหมืองวิญญาณ (Spectral Miner) | `zone2_mines_ice` | `any` | 17 | `assets/sprites/enemies/spectral_miner.png` | [ ] |
 | 43 | `iron_scorpion` | แมงป่องเหล็ก (Iron Scorpion) | `zone2_mines_ice` | `any` | 16 | `assets/sprites/enemies/iron_scorpion.png` | [ ] |
 | 44 | `snow_yeti` | เยติหิมะ (Snow Yeti) | `zone2_mines_ice` | `any` | 19 | `assets/sprites/enemies/snow_yeti.png` | [ ] |
